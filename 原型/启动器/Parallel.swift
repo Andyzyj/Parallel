@@ -151,7 +151,8 @@ final class Parallel: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
 
     @objc private func start() {
         guard let folder = Bundle.main.resourceURL,
-              ["任务看板.html", "本机联动/server.py", "本机联动/codex_meta.py", "本机联动/progress.py"]
+              ["任务看板.html", "本机联动/server.py", "本机联动/codex_meta.py", "本机联动/progress.py",
+               "自动同步/parallel-board/scripts/digest.py"]
                 .allSatisfy({ FileManager.default.isReadableFile(atPath: folder.appendingPathComponent($0).path) }) else {
             return failure("应用资源不完整", "请重新构建或复制完整的 Parallel.app。")
         }

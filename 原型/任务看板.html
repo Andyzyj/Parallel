@@ -947,7 +947,8 @@ async function syncLocal(manual=false){
  }finally{local.busy=false;$('#refreshing')?.classList.remove('spin')}
 }
 function localCompare(a,b){return (sort==='new'?b-a:a-b)}
-const genericResult=e=>e?.auto==='result'&&!e.question&&!e.next&&['本轮已有回复，请到原会话查看','原会话有新回复'].includes(e.summary);
+const genericSummary=e=>['本轮已有回复，请到原会话查看','原会话有新回复'].includes(e.summary);
+const genericResult=e=>e?.auto==='result'&&!e.question&&!e.next&&genericSummary(e);
 function threadCue(t){
  if(active(t))return statusLabel(t);
  if(local.marks.has(t.id))return icon('flag','accent');
@@ -1093,7 +1094,7 @@ function realDetail(id){
     <textarea class="field" id="note" placeholder="写下下一步（可选）" maxlength="240">${esc(local.marks.get(id)||'')}</textarea>
     <div class="actions row">${btn('markThread',local.marks.has(id)?'保存标记':'添加标记','soft',id,'flag')}${local.marks.has(id)?btn('unmarkThread','取消标记','',id):''}${hasChange(t)?btn('seen','已查看','',id):''}</div>
    </div>
-   <div class="segment"><h3>数据来源</h3><p class="small">项目归属和最终答复时间取自本机 Codex。摘要由本地钩子提取，完整结论请在原会话查看。</p></div>${problem}`,true);
+   <div class="segment"><h3>数据来源</h3><p class="small">项目归属和最终答复时间取自本机 Codex。本机只提取可识别的简短提示，完整结论请在原会话查看。</p></div>${problem}`,true);
 }
 async function liveAction(act,k){
  if(act==='automatic')return showAutomatic();
@@ -1128,7 +1129,7 @@ async function liveAction(act,k){
    }catch(err){error(err.message)}
    finally{local.opening=false}
  }
- if(act==='about')openModal('about','本机联动',`<p>本页只读取本机 Codex 的项目与会话元数据。点项目查看会话，点会话标题请求系统打开对应的 Codex 会话。</p><div class="segment"><h3>有新变化</h3><p>页面可见时约每 6 秒检查一次。只有一轮请求结束并有最终答复，才会更新卡片。紫点表示未读，回复不代表任务已完成。</p></div><div class="segment"><h3>本地范围</h3><p>自动进展、标记和偏好保存在本机，手动导入仅用于当前窗口。关闭应用会停止看板服务。演示数据仅在单独双击 HTML 时显示。</p></div><div class="actions row">${btn('close','知道了','primary end')}</div>`);
+ if(act==='about')openModal('about','本机联动',`<p>本页读取本机 Codex 的项目、会话及已确认的答复信息。点项目查看会话，点会话标题请求系统打开对应的 Codex 会话。</p><div class="segment"><h3>有新变化</h3><p>页面可见时约每 6 秒检查一次。只有一轮请求结束并有最终答复，才会更新卡片。紫点表示未读，回复不代表任务已完成。</p></div><div class="segment"><h3>本地范围</h3><p>自动进展、标记和偏好保存在本机，手动导入仅用于当前窗口。关闭应用会停止看板服务。演示数据仅在单独双击 HTML 时显示。</p></div><div class="actions row">${btn('close','知道了','primary end')}</div>`);
  if(act==='stop')openModal('stop','结束本机联动？',`<p>会关闭本次本地服务，保留标记与偏好。全局钩子仍会在新进展出现时记录到本机。</p>${problem}<div class="row actions">${btn('close','取消','end')}${btn('stopConfirmed','结束联动','primary')}</div>`);
  if(act==='stopConfirmed'){
    try{
@@ -1163,7 +1164,7 @@ function showAutomatic(){
   ${(a.issues||[]).map(s=>`<p class="err">${esc(s)}</p>`).join('')}
   ${a.latest?`<p class="tip">最近一次回复 · ${stamp(a.latest)}</p>`:''}
   <div class="segment"><h3>自动接收</h3><p>只在一轮请求结束且有最终答复时更新。生成中、工具调用和审批都不会改动上次结果。看板关闭后也能接收。</p></div>
-  <div class="segment"><h3>轮次与摘要</h3><p>摘要只提取可识别的结果和待决问题。缺少摘要时，若 Codex 已确认最终答复，卡片仅提示有回复。完整内容请打开原会话。</p></div>
+  <div class="segment"><h3>轮次与摘要</h3><p>优先使用钩子摘要。缺少摘要时，只在本机核对对应轮次的最终答复，提取可识别的结果和待决问题。不保存答复原文，无法安全提取时只提示已回复。</p></div>
   <div class="segment"><h3>本机保存</h3><p>仅保存有限的进展提示与标识，最多 10,000 条，保留至多 90 天。配置改变后，可在 Codex 的 Hooks 设置核对本看板的 4 个事件。</p></div>
   <div class="actions row">${btn('close','知道了','primary end')}</div>`);
 }
@@ -1260,11 +1261,12 @@ function localUpdate(t,full=false){
  const last=item.history.reduce((a,b)=>dateOf(b)>dateOf(a)?b:a);
  if(!full&&e?.auto&&last.kind!=='session_end'){
   if(genericResult(e))return '';
-  const text=e.question?'<span class="question">'+icon('ask','sm')+esc(e.question)+'</span>':`<span class="clamp">${esc(e.summary)}</span>`;
-  return `<span class="reportInfo">${text}${e.next&&!e.question&&e.source==='hook'&&!e.next.startsWith('回到原会话')?`<span class="nextline">${icon('next','sm')}${esc(e.next)}</span>`:''}</span>`;
+  const text=(genericSummary(e)?'':'<span class="clamp">'+esc(e.summary)+'</span>')+
+   (e.question?'<span class="question">'+icon('ask','sm')+esc(e.question)+'</span>':'');
+  return `<span class="reportInfo">${text}${e.next&&!e.question&&['hook','answer'].includes(e.source)&&!e.next.startsWith('回到原会话')?`<span class="nextline">${icon('next','sm')}${esc(e.next)}</span>`:''}</span>`;
  }
  return `<span class="reportInfo">
-   <span class="reportTop"><span class="tag">${e?.auto?(e.source==='hook'?'自动同步':'答复记录'):'本地上报'}</span> ${e?receiptLabel(e):'仅会话结束'} · ${since(dateOf(e||last))}</span>
+   <span class="reportTop"><span class="tag">${e?.auto?(e.source==='hook'?'自动同步':e.source==='answer'?'本机补收':'答复记录'):'本地上报'}</span> ${e?receiptLabel(e):'仅会话结束'} · ${since(dateOf(e||last))}</span>
    ${e?`<span class="wrap">${esc(e.summary)}</span>${e.next?`<span class="nextline">${icon('next','sm')}${esc(e.next)}</span>`:''}${e.question?`<span class="question">${icon('ask','sm')}${esc(e.question)}</span>`:''}`:''}
    ${last.kind==='session_end'?'<span class="muted small">已上报会话结束，任务状态保留</span>':''}
   </span>${full?`<details><summary>进展记录 · ${item.history.length} 条</summary>${item.history.map(x=>`<div class="segment"><b>${stamp(dateOf(x))} · ${receiptLabel(x)}</b><p>${esc(x.summary)}</p>${x.next?`<p>下一步 · ${esc(x.next)}</p>`:''}${x.question?`<p>待决定 · ${esc(x.question)}</p>`:''}</div>`).join('')}</details>`:''}`;

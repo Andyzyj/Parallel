@@ -135,7 +135,7 @@ class BoardServer(ThreadingHTTPServer):
                 return self.cache
             board = snapshot()
             retry = []
-            board["automatic"] = progress(board["threads"], retry)
+            board["automatic"] = progress(board["threads"], retry, board)
             try:
                 board["preferences"] = preferences()
             except ERRORS:
@@ -296,7 +296,7 @@ class BoardHandler(BaseHTTPRequestHandler):
             return
         if self.path == "/api/preferences":
             try:
-                saved = save_preference(body, snapshot()["threads"] if "id" in body else [])
+                saved = save_preference(body, json.loads(self.server.read_board()[0])["threads"] if "id" in body else [])
             except ValueError:
                 self.issue(400, "无法保存，请检查标记内容或重新选择会话。")
                 return
@@ -326,7 +326,7 @@ class BoardHandler(BaseHTTPRequestHandler):
                 self.issue(400, "请指定已查看的记录。")
                 return
             try:
-                mark_seen(body["ids"], progress(snapshot()["threads"])["events"])
+                mark_seen(body["ids"], json.loads(self.server.read_board()[0])["automatic"]["events"])
             except ValueError:
                 self.issue(400, "记录已改变，请刷新看板。")
                 return
@@ -340,7 +340,7 @@ class BoardHandler(BaseHTTPRequestHandler):
             self.issue(400, "会话标识无效。")
             return
         try:
-            current = snapshot()
+            current = json.loads(self.server.read_board()[0])
             visible = any(thread["id"] == thread_id for thread in current["threads"])
         except Exception:
             self.issue(503, "暂时无法读取本机 Codex，请稍后重试。")

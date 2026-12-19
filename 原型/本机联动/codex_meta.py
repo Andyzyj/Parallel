@@ -45,7 +45,10 @@ def _valid_id(value):
 def _settings(home):
     rows = _rows(home / ".codex-global-state.sqlite", """
         SELECT key, CASE WHEN key = 'local-projects' THEN (
-            SELECT json_group_object(p.key, json_extract(p.value, '$.name'))
+            SELECT json_group_object(p.key, json_object(
+                'name', json_extract(p.value, '$.name'),
+                'rootPaths', json_extract(p.value, '$.rootPaths')
+            ))
             FROM json_each(settings.value) AS p
         ) ELSE value END
         FROM settings WHERE scope = 'global' AND key IN (
@@ -65,49 +68,122 @@ def _settings(home):
     return data
 
 
-def _threads(home, data, names):
-    # The desktop catalog excludes drafts and hidden runs. The state DB has
-    # explicit names. The title column may contain a user prompt.
-    catalog = _rows(home / "sqlite" / "codex.db", """
-        SELECT thread_id FROM local_thread_catalog
+def _unique_roots(projects):
+    index = {}
+    for pid, paths in projects:
+        if not (_valid_id(pid) and isinstance(paths, list) and paths
+                and all(isinstance(p, str) and p.startswith('/') and '\0' not in p for p in paths)):
+            continue
+        roots = frozenset(paths)
+        index[roots] = pid if roots not in index else None
+    return index
+
+
+def _project_map(state, projects):
+    # Desktop and app-server IDs can differ. Only a one-to-one match of the
+    # entire root set identifies a project across the two namespaces.
+    desktop = _unique_roots((pid, item['rootPaths']) for pid, item in projects.items())
+    if not desktop:
+        return {}
+    try:
+        rows = _rows(state, """
+            SELECT p.id, json_group_array(r.path)
+            FROM projects p JOIN project_roots r ON r.project_id = p.id GROUP BY p.id
+        """)
+    except sqlite3.OperationalError as exc:
+        if not str(exc).startswith(('no such table:', 'no such column:')):
+            raise
+        return {}
+    server = _unique_roots((pid, json.loads(paths)) for pid, paths in rows)
+    return {pid: desktop[roots] for roots, pid in server.items() if pid and desktop.get(roots)}
+
+
+def _catalog(path, extra):
+    base = """
+        SELECT thread_id, 0 AS pending FROM local_thread_catalog
         WHERE host_id = 'local' AND missing_candidate = 0
-    """)
+    """
+    # A confirmed reply can precede the desktop scan. Never revive a thread
+    # already marked missing or removed, even if its result is still cached.
+    try:
+        return _rows(path, f"""
+            {base}
+            AND thread_id NOT IN (
+                SELECT thread_id FROM local_thread_catalog_scan_entries
+                WHERE host_id = 'local' AND removed IS NOT 0 AND thread_id IS NOT NULL
+            )
+            UNION ALL
+            SELECT value, 1 FROM json_each(?) WHERE value NOT IN (
+                SELECT thread_id FROM local_thread_catalog WHERE thread_id IS NOT NULL
+                UNION ALL
+                SELECT thread_id FROM local_thread_catalog_scan_entries
+                WHERE thread_id IS NOT NULL AND (host_id IS NOT 'local' OR removed IS NOT 0)
+            )
+        """, (json.dumps(list(extra)),))
+    except sqlite3.OperationalError as exc:
+        if 'no such table: local_thread_catalog_scan_entries' not in str(exc):
+            raise
+        return _rows(path, base)
+
+
+def _threads(home, data, names, extra=()):
+    catalog = _catalog(home / "sqlite" / "codex.db", {tid for tid in extra if _valid_id(tid)})
     hosts = data["thread-project-membership-host-ids"]
-    visible = [tid for tid, in catalog if _valid_id(tid) and hosts.get(tid, "local") == "local"]
+    visible = json.dumps({tid: pending for tid, pending in catalog
+                          if _valid_id(tid) and hosts.get(tid, "local") == "local"})
     states = [p for p in home.glob("state_*.sqlite") if re.fullmatch(r"state_[0-9]+\.sqlite", p.name)]
     state = max(states, key=lambda p: int(p.stem[6:]))
-    rows = _rows(state, """
-        SELECT id, name, project_id
-        FROM threads
-        WHERE id IN (SELECT value FROM json_each(?))
-          AND archived = 0 AND archived_at IS NULL
+    # Only name is an explicit title. The title column may contain a user prompt.
+    query = """
+        SELECT t.id, t.name, t.project_id, c.value
+        FROM json_each(?) c JOIN threads t ON t.id = c.key
+        WHERE archived = 0 AND archived_at IS NULL
           AND attached_thread_parent_id IS NULL
           AND source IN ('vscode', 'cli', 'appServer', 'app_server')
           AND (thread_source IS NULL OR thread_source IN
                ('user', 'agent_created_thread', 'voice_chat', 'cloud_threads.create'))
-          AND NOT EXISTS (SELECT 1 FROM thread_spawn_edges WHERE child_thread_id = threads.id)
-        ORDER BY id
-    """, (json.dumps(visible),))
+          AND NOT EXISTS (SELECT 1 FROM thread_spawn_edges WHERE child_thread_id = t.id)
+    """
+    try:
+        rows = _rows(state, query + """
+            AND agent_role IS NULL
+            AND (c.value = 0 OR thread_source IS NULL OR thread_source = 'user')
+            ORDER BY t.id
+        """, (visible,))
+    except sqlite3.OperationalError as exc:
+        if 'no such column: agent_role' not in str(exc):
+            raise
+        rows = _rows(state, query + " AND c.value = 0 ORDER BY t.id", (visible,))
     unassigned = set(data["projectless-thread-ids"])
     assignments = data["thread-project-assignments"]
+    needs_map = any(pid and pid not in names and tid not in assignments and tid not in unassigned
+                    for tid, _, pid, _ in rows)
+    mapping = _project_map(state, data["local-projects"]) if needs_map else {}
     result = []
-    for tid, title, pid in rows:
+    for tid, title, pid, pending in rows:
+        title = title.strip() if isinstance(title, str) else ""
+        if pending and not title:
+            continue
         # Desktop membership follows stable IDs, even for renamed projects,
         # worktrees and threads whose working directory is outside the project.
         if tid in assignments:
             link = assignments[tid]
             pid = link.get("projectId") if isinstance(link, dict) and link.get("projectKind") == "local" else None
+        elif pid not in names:
+            pid = mapping.get(pid)
         if tid in unassigned or not isinstance(pid, str) or pid not in names:
+            if pending:
+                continue
             pid = _UNASSIGNED
         result.append({
             "id": tid, "projectId": pid,
-            "title": title.strip() if isinstance(title, str) and title.strip() else "未命名会话",
+            "title": title or "未命名会话",
             "updatedAt": 0,
         })
     return result
 
 
-def snapshot():
+def snapshot(extra=()):
     home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser().absolute()
     warnings = []
     try:
@@ -117,13 +193,13 @@ def snapshot():
         for pid in [*data["project-order"], *projects]:
             if not _valid_id(pid) or pid not in projects:
                 continue
-            name = projects[pid]
+            name = projects[pid]["name"]
             names[pid] = name.strip() if isinstance(name, str) and name.strip() else "未命名项目"
     except _READ_ERRORS:
         return {"projects": [], "threads": [], "warnings": ["无法读取本机项目，请打开 Codex 后刷新。"]}
 
     try:
-        threads = _threads(home, data, names)
+        threads = _threads(home, data, names, extra)
     except _READ_ERRORS:
         threads = []
         warnings.append("无法读取本机会话目录，请打开 Codex 后刷新。")

@@ -29,6 +29,8 @@ flags=(-swift-version 6 -target "$(/usr/bin/uname -m)-apple-macos13.0" -module-c
 /bin/cp -X ../任务看板.html "$app/Contents/Resources/"
 /bin/mkdir "$app/Contents/Resources/本机联动"
 /bin/cp -X ../本机联动/{server,codex_meta,progress}.py "$app/Contents/Resources/本机联动/"
+/bin/mkdir -p "$app/Contents/Resources/自动同步/parallel-board/scripts"
+/bin/cp -X ../自动同步/parallel-board/scripts/digest.py "$app/Contents/Resources/自动同步/parallel-board/scripts/"
 /usr/bin/plutil -lint "$app/Contents/Info.plist"
 /usr/bin/codesign --force --sign - --options runtime --timestamp=none "$app"
 /usr/bin/codesign --verify --deep --strict "$app"

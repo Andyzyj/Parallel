@@ -1,7 +1,9 @@
-"""Join local event summaries with visible Codex threads, never with message bodies."""
+"""Publish confirmed replies, recovering missing hints from exact final items only."""
 
 import fcntl
+from functools import lru_cache
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -12,7 +14,7 @@ import stat
 import tempfile
 import time
 
-from codex_meta import _rows, _valid_id
+from codex_meta import _rows, _valid_id, snapshot
 
 DAY = 86_400_000
 # Host completion times are whole seconds. Give the asynchronous Stop hook
@@ -23,6 +25,7 @@ SKILL = 'skills/parallel-board'
 ERRORS = (ValueError, TypeError, sqlite3.Error, OSError, KeyError, RecursionError, AttributeError)
 TURN_ID = re.compile(r'[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[1-8][a-fA-F0-9]{3}-[89abAB][a-fA-F0-9]{3}-[a-fA-F0-9]{12}')
 KEY = re.compile(r'[0-9a-f]{64}')
+GENERIC = ('本轮已有回复，请到原会话查看', '原会话有新回复')
 
 
 def _home():
@@ -79,12 +82,16 @@ def _read_events(folder, start):
     """, (start,))
 
 
-def _read_turns(home, visible, start):
+def _history_db(home):
     states = [path for path in home.glob('thread_history_*.sqlite')
               if re.fullmatch(r'thread_history_[0-9]+\.sqlite', path.name)]
     if not states:
         raise FileNotFoundError
-    db = max(states, key=lambda p: int(p.stem.rsplit('_', 1)[1]))
+    return max(states, key=lambda p: int(p.stem.rsplit('_', 1)[1]))
+
+
+def _read_turns(home, visible, start):
+    db = _history_db(home)
     # A final item can exist while streaming, and Stop can fire on commentary
     # alone. A delegated turn can also finish before the user's own answer.
     # Keep a single pre-sync baseline. Cap the timeline after empty replies
@@ -108,6 +115,132 @@ def _read_turns(home, visible, start):
 
 def _event_id(thread, turn, kind):
     return hashlib.sha256(f'{thread}/{turn}/{kind}'.encode()).hexdigest()
+
+
+@lru_cache(maxsize=1)
+def _digest():
+    path = Path(__file__).resolve().parents[1]/'自动同步/parallel-board/scripts/digest.py'
+    spec = importlib.util.spec_from_file_location('board_digest', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.summarize
+
+
+def _in_flight(home, db, now, tids):
+    # A desktop start can precede the first turn item. A stale catalogue
+    # flag can only delay migration briefly, never create a result.
+    try:
+        active = {tid for tid, in _rows(home/'sqlite/codex.db', """
+            SELECT thread_id FROM active_chat_turns WHERE observed_at_ms BETWEEN ? AND ?
+        """, (now-120000, now+60000))}
+    except sqlite3.OperationalError as exc:
+        if not str(exc).startswith(('no such table:', 'no such column:')):
+            raise
+        active = set()
+    active.update(tid for tid, in _rows(db, """
+        SELECT t.thread_id FROM thread_turns t
+        WHERE t.thread_id IN (SELECT value FROM json_each(?))
+          AND t.status='inProgress' AND (t.root_turn_id IS NULL OR t.root_turn_id=t.turn_id)
+          AND NOT EXISTS (SELECT 1 FROM thread_turns n WHERE n.thread_id=t.thread_id
+              AND n.rollout_ordinal>t.rollout_ordinal
+              AND (n.root_turn_id IS NULL OR n.root_turn_id=n.turn_id))
+    """, (json.dumps(sorted(tids)),)))
+    return active
+
+
+def _generic(decision):
+    return decision[1] == 'hook' and decision[2] in GENERIC and not any(decision[3:])
+
+
+class _Recovery:
+    def __init__(self, home, now, catalog):
+        self.home, self.now, self.catalog = home, now, catalog
+        self.db = _history_db(home)
+        self.active = None
+        self.unsupported = False
+
+    def recover(self, tid, turn, ended, decision, existing, seen, current, receipt):
+        if existing:
+            if self.active is None:
+                self.active = _in_flight(self.home, self.db, self.now, self.catalog)
+            if tid in self.active:
+                return decision
+        at = decision[0]
+        if decision[1] == 'turn' and existing and receipt and receipt[0] == 'hook':
+            candidate = [at, *receipt]
+            if not _generic(candidate):
+                if not current or seen:
+                    candidate[4] = ''
+                return candidate
+        # Version 1.1 used 'turn' for every missing digest. Distinguish a new
+        # provisional hint so a late receipt cannot change its publication.
+        if decision[1] == 'turn':
+            decision = [at, 'deferred']
+        if self.unsupported:
+            return decision
+        try:
+            rows = self.lookup(tid, turn, ended, existing)
+        except sqlite3.OperationalError as exc:
+            if not str(exc).startswith(('no such table:', 'no such column:')):
+                raise
+            self.unsupported = True
+            return decision
+        if len(rows) != 1:
+            raise ValueError
+        later, found, text = rows[0]
+        if not found or (existing and later == 'inProgress'):
+            return decision
+        if text:
+            try:
+                text = text.decode('utf-8')
+            except UnicodeDecodeError:
+                text = None
+        if not text or not text.strip():
+            if not existing:
+                return [at, 'empty']
+            return self.checked(decision)
+        summary, step, question = _digest()(text)
+        if not current or later or (existing and seen):
+            question = ''
+        if summary in GENERIC and not step and not question:
+            return self.checked(decision)
+        return [at, 'answer', summary, step, question]
+
+    @staticmethod
+    def checked(decision):
+        if decision[1] == 'hook':
+            return [decision[0], 'checked', *decision[2:]]
+        return [decision[0], 'metadata']
+
+    def lookup(self, tid, turn, ended, existing):
+        # Only the identified public final text crosses the SQL boundary.
+        # Reject duplicate keys: different JSON readers can disagree on them.
+        return _rows(self.db, """
+            WITH turn AS (
+                SELECT t.thread_id,t.turn_id,t.final_agent_item_id,
+                    (SELECT status FROM thread_turns n WHERE n.thread_id=t.thread_id
+                    AND n.rollout_ordinal>t.rollout_ordinal
+                    AND (n.root_turn_id IS NULL OR n.root_turn_id=n.turn_id)
+                    ORDER BY n.rollout_ordinal DESC LIMIT 1) AS later
+                FROM thread_turns t
+                WHERE t.thread_id=? AND t.turn_id=? AND t.completed_at=?
+                    AND t.status='completed' AND t.started_at<=t.completed_at
+                    AND length(trim(t.first_user_item_id))>0 AND length(trim(t.final_agent_item_id))>0
+                    AND (t.root_turn_id IS NULL OR t.root_turn_id=t.turn_id)
+            )
+            SELECT t.later, i.item_id IS NOT NULL, CASE
+                WHEN ? AND t.later='inProgress' THEN NULL
+                WHEN i.item_type IS NOT 'agentMessage' OR NOT json_valid(i.item_json) THEN NULL
+                WHEN json_extract(i.item_json, '$.type')='agentMessage'
+                  AND json_extract(i.item_json, '$.id')=i.item_id
+                  AND json_extract(i.item_json, '$.phase')='final_answer'
+                  AND json_type(i.item_json, '$.text')='text'
+                  AND instr(i.item_json,char(92)||'u0000')=0
+                  AND (SELECT count(*) FROM json_each(i.item_json) WHERE key IN ('type','id','phase','text'))=4
+                THEN CAST(substr(json_extract(i.item_json, '$.text'),1,32769) AS BLOB) END
+            FROM turn t LEFT JOIN thread_items i ON i.thread_id=t.thread_id
+                AND i.turn_id=t.turn_id AND i.item_id=t.final_agent_item_id
+        """, (tid, turn, ended, existing))
 
 
 def _timestamps(path):
@@ -143,16 +276,16 @@ def _published(path):
         raise ValueError
     for key, value in data.items():
         if not (KEY.fullmatch(key) and isinstance(value, list) and len(value) >= 2
-                and type(value[0]) is int and (value[1:] in (['empty'], ['turn'])
-                or value[1] == 'hook' and len(value) == 5
+                and type(value[0]) is int and (value[1:] in (['empty'], ['turn'], ['metadata'], ['deferred'])
+                or value[1] in ('hook', 'checked', 'answer') and len(value) == 5
                 and all(isinstance(s, str) and len(s) <= 240 for s in value[2:]))):
             raise ValueError
     return data
 
 
 def _remember(folder, previous, decisions):
-    # Only cache a thread's current sanitized hint. A new start can evict
-    # that exact Stop from the bounded inbox before there is a new answer.
+    # Cache sanitized hints and negative decisions to avoid rereading answers
+    # after the next change or a restart, even if the inbox evicts a Stop.
     if len(decisions) > 10000:
         decisions = dict(sorted(decisions.items(), key=lambda item: item[1][0])[-10000:])
     if decisions == previous:
@@ -167,8 +300,9 @@ def _remember(folder, previous, decisions):
         _save(path, decisions)
 
 
-def _publish(threads, turns, raw, read, folder, start, now, retry):
+def _summaries(raw, now):
     summaries = {}
+    candidates = set()
     for key, tid, turn, kind, ts, summary, step, question in raw:
         if kind != 'result':
             continue
@@ -180,9 +314,16 @@ def _publish(threads, turns, raw, read, folder, start, now, retry):
             summaries.setdefault(key, ['empty'])
         else:
             summaries.setdefault(key, ['hook', summary, step, question])
+            if TURN_ID.fullmatch(turn):
+                candidates.add((tid, turn))
+    return summaries, candidates
+
+
+def _publish(threads, turns, summaries, read, folder, start, now, retry):
     catalog = {t['id']: t for t in threads}
     previous = _published(folder/'published.json')
     decisions, counts, events = {}, {}, []
+    recovery = None
     for tid, turn, ended in turns:
         if (tid not in catalog or not isinstance(turn, str) or not TURN_ID.fullmatch(turn)
                 or type(ended) is not int or not 0 < ended * 1000 <= now + 60000):
@@ -208,17 +349,21 @@ def _publish(threads, turns, raw, read, folder, start, now, retry):
             continue
         else:
             decision = [at, 'turn']
+        # Older builds assigned a second key to the same metadata-only answer.
+        seen = key in read or _event_id(tid, turn, 'turn-result') in read
+        if decision[1] in ('turn', 'deferred') or _generic(decision):
+            recovery = recovery or _Recovery(folder.parent, now, catalog)
+            decision = recovery.recover(tid, turn, ended, decision, key in previous, seen,
+                                        not count, summaries.get(key))
+        decisions[key] = decision
         at, origin = decision[:2]
-        if origin != 'hook' or not count:
-            decisions[key] = decision
+        origin = {'metadata': 'turn', 'checked': 'hook', 'deferred': 'turn'}.get(origin, origin)
         if origin == 'empty':
             continue
         if not count:
             catalog[tid]['updatedAt'] = at
         counts[tid] = count + 1
-        summary, step, question = decision[2:] if origin == 'hook' else ('原会话有新回复', '', '')
-        # Older builds assigned a second key to the same metadata-only answer.
-        seen = key in read or _event_id(tid, turn, 'turn-result') in read
+        summary, step, question = decision[2:] if origin != 'turn' else (GENERIC[1], '', '')
         events.append(dict(id=key, threadId=tid, kind='result', at=at, summary=summary,
                            next=step, question=question, origin=origin, read=seen, current=count == 0))
     _remember(folder, previous, decisions)
@@ -230,7 +375,7 @@ def _seen(folder):
     return _timestamps(folder/'seen.json')
 
 
-def progress(threads, retry=None):
+def progress(threads, retry=None, board=None):
     home = _home()
     folder = home/'parallel-board'
     state = dict(status='off', issues=[], events=[], pending=0, latest=0)
@@ -241,16 +386,17 @@ def progress(threads, retry=None):
         state.update(status='error', issues=['自动同步配置不完整或安装文件已改变。'])
         return state
     start = max(now-90*DAY, since) if since else now
-    if not threads:
+    if not threads and (not since or board is None or board['warnings']):
         if since:
             state.update(status='waiting', since=since)
         return state
-    try:
-        turns = _read_turns(home, {t['id'] for t in threads}, start)
-    except ERRORS:
-        state.update(status='error', issues=['无法确认最终答复，请检查本机 Codex 的轮次记录。'])
-        return state
+    visible = {t['id'] for t in threads}
     if not since:
+        try:
+            turns = _read_turns(home, visible, start)
+        except ERRORS:
+            state.update(status='error', issues=['无法确认最终答复，请检查本机 Codex 的轮次记录。'])
+            return state
         latest = {}
         for tid, _, ended in turns:
             if type(ended) is int and 0 < ended * 1000 <= now:
@@ -282,8 +428,28 @@ def progress(threads, retry=None):
         state.update(status='error', issues=['暂存进展无法读取。'])
         return state
     try:
+        summaries, candidates = _summaries(raw, now)
+        pending = {tid for tid, _ in candidates} - visible if board is not None else set()
+        turns = _read_turns(home, visible | pending, start)
+        if pending:
+            confirmed = {tid for tid, turn, ended in turns
+                         if tid in pending and (tid, turn) in candidates and type(ended) is int
+                         and start - 999 <= ended * 1000 <= now + 60000}
+            if confirmed:
+                updated = snapshot(extra=confirmed)
+                if updated['warnings']:
+                    raise ValueError
+                board.update(updated)
+                threads = board['threads']
+    except ERRORS:
+        state.update(status='error', issues=['无法确认最终答复，请检查本机 Codex 的轮次记录。'])
+        return state
+    if not threads:
+        state.update(status='waiting', since=since)
+        return state
+    try:
         read = _seen(folder)
-        events = _publish(threads, turns, raw, read, folder, start, now, retry if retry is not None else [])
+        events = _publish(threads, turns, summaries, read, folder, start, now, retry if retry is not None else [])
     except ERRORS:
         state.update(status='error', issues=['无法确认本机结果或已读标记，请检查本地进展库。'])
         return state

@@ -245,6 +245,137 @@ class Results(unittest.TestCase):
         new = self.board()['automatic']['events']
         self.assertEqual([e['summary'] for e in new], ['首轮检查已通过'])
 
+    def answers(self):
+        sql(self.history, '''CREATE TABLE thread_items(
+            thread_id,turn_id,item_id,item_type,item_json,PRIMARY KEY(thread_id,turn_id,item_id))''')
+
+    def answer(self, thread, turn, text, phase='final_answer', kind='agentMessage', mismatch=False):
+        with closing(sqlite3.connect(self.history)) as db:
+            key = db.execute('SELECT final_agent_item_id FROM thread_turns WHERE thread_id=? AND turn_id=?',
+                             (thread, turn)).fetchone()[0]
+        sql(self.history, 'INSERT INTO thread_items VALUES(?,?,?,?,?)', thread, turn, key, kind,
+            json.dumps(dict(type=kind, id=uid() if mismatch else key, phase=phase, text=text)))
+
+    def test_targeted_answer_without_hook(self):
+        self.answers()
+        self.phase(self.a, self.turn, 'completed', -30)
+        self.answer(self.a, self.turn, '3 项检查全部通过。请确认是否保留旧入口？\n密码 PRIVATE_SENTINEL')
+        self.answer(self.a, self.old, '不应替换已接收摘要。')
+        results = self.board()['automatic']['events']
+        head = next(e for e in results if e['threadId'] == self.a and e['current'])
+        self.assertEqual((head['origin'], head['summary'], head['question']),
+                         ('answer', '3 项检查通过', '旧入口要保留吗？'))
+        self.assertFalse(head['read'])
+        self.assertNotIn('PRIVATE_SENTINEL', json.dumps(results))
+        self.assertNotIn(b'PRIVATE_SENTINEL', (self.folder/'published.json').read_bytes())
+        self.hook(self.a, self.turn, 'result', -12, '迟到的回调')
+        self.restart()
+        self.assertEqual(results, self.board()['automatic']['events'])
+
+    def test_upgrade_preserves_identity_and_seen_during_active_turn(self):
+        before = self.board()['automatic']['events']
+        b = next(e for e in before if e['threadId'] == self.b)
+        mark_seen([b['id']], before)
+        with closing(sqlite3.connect(self.history)) as db:
+            bturn = db.execute('SELECT turn_id FROM thread_turns WHERE thread_id=?', (self.b,)).fetchone()[0]
+        self.answers()
+        self.answer(self.b, bturn, '本机测试已通过。请确认是否保留旧版入口？')
+        self.phase(self.b, self.turn, 'inProgress', -40)
+        self.restart()
+        during = self.board()['automatic']['events']
+        self.assertEqual(next(e for e in during if e['threadId'] == self.b), dict(b, read=True))
+        self.phase(self.b, self.turn, 'interrupted', -30)
+        after = self.board()['automatic']['events']
+        enriched = next(e for e in after if e['threadId'] == self.b)
+        self.assertEqual((enriched['id'], enriched['at'], enriched['read']), (b['id'], b['at'], True))
+        self.assertEqual(enriched['summary'], '本机测试已通过')
+        self.assertFalse(enriched['question'])
+        self.restart()
+        self.assertEqual(after, self.board()['automatic']['events'])
+
+    def test_non_answers_never_replace_prior_result(self):
+        self.answers()
+        original = self.board()['automatic']['events']
+        for i, props in enumerate([{'phase': 'commentary'}, {'kind': 'reasoning'},
+                                   {'mismatch': True}, {'text': '  '}, {'kind': 'userMessage'},
+                                   {'text': '测试已通过。\ud800'}, {'text': '请确认是否继续？\x00无需确认'}]):
+            turn = uid()
+            self.phase(self.a, turn, 'completed', -80+i)
+            self.answer(self.a, turn, **{'text': '8 项测试通过。请确认是否继续？', **props})
+            self.assertEqual(original, self.board()['automatic']['events'])
+
+    def test_old_placeholder_prefers_an_existing_stop_and_does_not_open_text(self):
+        with closing(sqlite3.connect(self.history)) as db:
+            turn = db.execute('SELECT turn_id FROM thread_turns WHERE thread_id=?', (self.b,)).fetchone()[0]
+        self.answers()
+        self.answer(self.b, turn, '不应读取的条目')
+        key = sha256(f'{self.b}/{turn}/result'.encode()).hexdigest()
+        path = self.folder/'published.json'
+        path.write_text(json.dumps({key: [(self.clock-220)*1000, 'turn']}))
+        path.chmod(0o600)
+        self.hook(self.b, turn, 'result', -219, '已确认的本机提示')
+        with patch('progress._digest', side_effect=AssertionError):
+            e = next(e for e in self.board()['automatic']['events'] if e['threadId'] == self.b)
+        self.assertEqual((e['summary'], e['origin']), ('已确认的本机提示', 'hook'))
+
+    def test_restore_generic_stop_only_once(self):
+        self.answers()
+        self.phase(self.a, self.turn, 'completed', -20)
+        self.hook(self.a, self.turn, 'result', -20, '本轮已有回复，请到原会话查看')
+        self.answer(self.a, self.turn, '预览已导出。封面背景色用红色还是紫色？')
+        before = self.board()['automatic']['events']
+        self.assertEqual((before[0]['summary'], before[0]['question']),
+                         ('预览导出完成', '封面背景色选哪种？红色 / 紫色'))
+        self.restart()
+        with patch('progress._digest', side_effect=AssertionError):
+            self.assertEqual(before, self.board()['automatic']['events'])
+
+    def test_hold_old_hints_until_new_turn_settles_even_before_first_user_item(self):
+        before = self.board()
+        with closing(sqlite3.connect(self.history)) as db:
+            turn = db.execute('SELECT turn_id FROM thread_turns WHERE thread_id=?', (self.b,)).fetchone()[0]
+        self.answers()
+        self.answer(self.b, turn, '本机测试已通过。请确认是否保留旧入口？')
+        sql(self.catalog, 'INSERT INTO active_chat_turns VALUES(?,?)', self.b, self.clock*1000)
+        self.hook(self.b, self.turn, 'start', -15)
+        with patch('progress._digest', side_effect=AssertionError):
+            self.assertEqual(before, self.board())
+            sql(self.catalog, 'DELETE FROM active_chat_turns')
+            self.phase(self.b, self.turn, 'inProgress', -12, user=False)
+            self.assertEqual(before, self.board())
+        self.phase(self.b, self.turn, 'completed', -10)
+        self.answer(self.b, self.turn, '新预览已生成。无需再确认。')
+        current = self.board()['automatic']['events'][0]
+        self.assertFalse(current['question'])
+        self.assertEqual(current['summary'], '预览生成完成')
+
+    def test_ambiguous_answer_cannot_supply_payload(self):
+        self.answers()
+        before = self.board()
+        self.phase(self.a, self.turn, 'completed', -20)
+        self.answer(self.a, self.turn, '测试通过。')
+        sql(self.history, """UPDATE thread_items SET item_json=replace(item_json,'{',
+            '{"type":"agentMessage","type":"userMessage",') WHERE turn_id=?""", self.turn)
+        with patch('progress._digest', side_effect=AssertionError):
+            self.assertEqual(before, self.board())
+
+    def test_early_catalog_requires_a_confirmed_matching_result(self):
+        sql(self.catalog, 'CREATE TABLE local_thread_catalog_scan_entries(thread_id,host_id,removed)')
+        sql(self.state, 'ALTER TABLE threads ADD COLUMN agent_role')
+        pending = uid()
+        sql(self.state, "INSERT INTO threads VALUES (?,?,?,0,0,0,NULL,NULL,'vscode',NULL,NULL)",
+            pending, '新会话', self.p)
+        before = self.board()
+        self.phase(pending, self.turn, 'inProgress', -30)
+        self.hook(pending, self.turn, 'result', -20, '本机检查通过')
+        self.assertEqual(before, self.board())
+        self.phase(pending, self.turn, 'completed', -20)
+        data = self.board()
+        self.assertEqual(len([e for e in data['threads'] if e['id']==pending]), 1)
+        self.assertEqual(data['automatic']['events'][0]['threadId'], pending)
+        sql(self.catalog, "INSERT INTO local_thread_catalog VALUES (?,'local',0)", pending)
+        self.assertEqual(data, self.board())
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -124,6 +124,127 @@ class Results(unittest.TestCase):
         self.restart()
         self.assertEqual(after, self.board())
 
+    def test_only_final_user_answers_can_publish(self):
+        before = self.board()
+        for status in ('failed', 'interrupted', 'inProgress', 'completed'):
+            turn = uid()
+            self.phase(self.a, turn, status, -60, final=False)
+            self.hook(self.a, turn, 'result', -60)
+            # The host may already know the final item even if interrupted.
+            if status != 'completed':
+                sql(self.history, 'UPDATE thread_turns SET final_agent_item_id=? WHERE turn_id=?',
+                    uid(), turn)
+            self.assertEqual(before, self.board(), status)
+        for field, value in [('completed_at', None), ('first_user_item_id', None),
+                             ('root_turn_id', uid()), ('final_agent_item_id', '  ')]:
+            turn = uid()
+            self.phase(self.a, turn, 'completed', -50)
+            sql(self.history, f'UPDATE thread_turns SET {field}=? WHERE turn_id=?', value, turn)
+            self.hook(self.a, turn, 'result', -50)
+            self.assertEqual(before, self.board(), field)
+
+    def test_completion_first_and_other_thread_independent(self):
+        before = self.board()
+        self.phase(self.a, self.turn, 'completed', 0)
+        self.assertEqual(before, self.board())
+        bturn = uid()
+        self.phase(self.b, bturn, 'completed', -10)
+        self.hook(self.b, bturn, 'result', -10, '音乐已导出')
+        other = self.board()
+        self.assertEqual(len(other['automatic']['events']), 3)
+        self.assertEqual(other['automatic']['events'][0]['summary'], '音乐已导出')
+        self.hook(self.a, self.turn, 'result', 0, '展品已就绪')
+        self.assertEqual(self.board()['automatic']['events'][0]['summary'], '展品已就绪')
+
+    def test_missing_stop_and_replay_after_restart(self):
+        before = self.board()
+        self.phase(self.a, self.turn, 'completed', 0)
+        self.assertEqual(before, self.board())
+        with patch('time.time_ns', return_value=(self.clock+4)*10**9), patch('time.monotonic', return_value=self.server.expires+1):
+            event = self.board()['automatic']['events'][0]
+        self.assertEqual((event['origin'], event['threadId']), ('turn', self.a))
+        mark_seen([event['id']], [event])
+        with patch('time.time_ns', return_value=(self.clock+6)*10**9):
+            published = self.board()
+            self.assertTrue(published['automatic']['events'][0]['read'])
+            self.hook(self.a, self.turn, 'result', 0, '重放不应改动原卡片', '重新决策吗？')
+            self.restart()
+            self.assertEqual(published, self.board())
+
+    def test_new_thread_without_a_reply_is_only_in_the_catalogue(self):
+        before = self.board()
+        t, turn = uid(), uid()
+        self.thread(t, self.p, '录制预告')
+        self.phase(t, turn, 'inProgress', -40)
+        self.hook(t, turn, 'start', -50)
+        pending = self.board()
+        self.assertEqual(before['automatic'], pending['automatic'])
+        self.assertEqual(next(x['updatedAt'] for x in pending['threads'] if x['id'] == t), 0)
+        self.hook(t, turn, 'result', -30)
+        self.assertEqual(pending, self.board())
+        self.phase(t, turn, 'completed', -30)
+        self.assertEqual(next(x['updatedAt'] for x in self.board()['threads'] if x['id'] == t),
+                         (self.clock-30)*1000)
+
+    def test_preserve_legacy_reads_and_late_old_event(self):
+        legacy_key = sha256(f'{self.a}/{self.old}/turn-result'.encode()).hexdigest()
+        seen = self.folder / 'seen.json'
+        seen.write_text(json.dumps({legacy_key: self.clock*1000}))
+        seen.chmod(0o600)
+        old = next(e for e in self.board()['automatic']['events'] if e['threadId'] == self.a)
+        self.assertTrue(old['read'])
+        self.phase(self.a, self.turn, 'completed', -30)
+        self.hook(self.a, self.turn, 'result', -30, '新结果')
+        before = self.board()
+        self.hook(self.a, uid(), 'result', -1)
+        self.hook(self.a, self.old, 'approval', -1, question='批准吗？')
+        self.assertEqual(before, self.board())
+
+    def test_confirmed_empty_stop_never_becomes_reply(self):
+        before = self.board()
+        self.phase(self.a, self.turn, 'completed', -20)
+        self.hook(self.a, self.turn, 'result', -20, '本轮暂无可用摘要')
+        self.assertEqual(before, self.board())
+        self.restart()
+        self.assertEqual(before, self.board())
+
+    def test_eviction_cannot_clear_a_published_question(self):
+        before = self.board()
+        self.start()
+        sql(self.events, "DELETE FROM events WHERE kind='result'")
+        self.restart()
+        self.assertEqual(before, self.board())
+
+    def test_temporarily_missing_inbox_does_not_replace_a_summary(self):
+        before = self.board()
+        self.events.rename(self.folder/'disconnected')
+        offline = json.loads(self.server.read_board()[0])['automatic']
+        self.assertEqual('partial', offline['status'])
+        self.assertEqual(before['automatic']['events'], offline['events'])
+        (self.folder/'disconnected').rename(self.events)
+        self.restart()
+        self.assertEqual(before, self.board())
+
+    def test_empty_answers_do_not_push_the_last_result_out_of_history(self):
+        before = self.board()
+        for i in range(21):
+            turn = uid()
+            self.phase(self.a, turn, 'completed', -100+i)
+            self.hook(self.a, turn, 'result', -100+i, '本轮暂无可用摘要')
+        self.assertEqual(before, self.board())
+        self.restart()
+        self.assertEqual(before, self.board())
+
+    def test_response_during_installation_second(self):
+        manifest = self.folder / 'install.json'
+        data = json.loads(manifest.read_bytes())
+        data['installedAtMs'] = (self.clock - 60)*1000 + 5
+        manifest.write_text(json.dumps(data))
+        self.phase(self.a, self.turn, 'completed', -60)
+        self.hook(self.a, self.turn, 'result', -60, '首轮检查已通过')
+        new = self.board()['automatic']['events']
+        self.assertEqual([e['summary'] for e in new], ['首轮检查已通过'])
+
 
 if __name__ == '__main__':
     unittest.main()

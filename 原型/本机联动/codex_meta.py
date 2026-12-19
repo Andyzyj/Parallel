@@ -67,7 +67,7 @@ def _settings(home):
 
 def _threads(home, data, names):
     # The desktop catalog excludes drafts and hidden runs. The state DB has
-    # fresher timestamps. Only name is an explicit title, title may be a prompt.
+    # explicit names. The title column may contain a user prompt.
     catalog = _rows(home / "sqlite" / "codex.db", """
         SELECT thread_id FROM local_thread_catalog
         WHERE host_id = 'local' AND missing_candidate = 0
@@ -77,7 +77,7 @@ def _threads(home, data, names):
     states = [p for p in home.glob("state_*.sqlite") if re.fullmatch(r"state_[0-9]+\.sqlite", p.name)]
     state = max(states, key=lambda p: int(p.stem[6:]))
     rows = _rows(state, """
-        SELECT id, name, project_id, COALESCE(updated_at_ms, updated_at * 1000)
+        SELECT id, name, project_id
         FROM threads
         WHERE id IN (SELECT value FROM json_each(?))
           AND archived = 0 AND archived_at IS NULL
@@ -86,14 +86,12 @@ def _threads(home, data, names):
           AND (thread_source IS NULL OR thread_source IN
                ('user', 'agent_created_thread', 'voice_chat', 'cloud_threads.create'))
           AND NOT EXISTS (SELECT 1 FROM thread_spawn_edges WHERE child_thread_id = threads.id)
-        ORDER BY 4 DESC, id
+        ORDER BY id
     """, (json.dumps(visible),))
     unassigned = set(data["projectless-thread-ids"])
     assignments = data["thread-project-assignments"]
     result = []
-    for tid, title, pid, updated in rows:
-        if type(updated) is not int or not 0 < updated <= 8640000000000000:
-            continue
+    for tid, title, pid in rows:
         # Desktop membership follows stable IDs, even for renamed projects,
         # worktrees and threads whose working directory is outside the project.
         if tid in assignments:
@@ -104,7 +102,7 @@ def _threads(home, data, names):
         result.append({
             "id": tid, "projectId": pid,
             "title": title.strip() if isinstance(title, str) and title.strip() else "未命名会话",
-            "updatedAt": updated, "state": "unknown",
+            "updatedAt": 0,
         })
     return result
 

@@ -398,7 +398,7 @@ body{background:var(--canvas)}
 .search input{color:var(--ink)}kbd{background:var(--surface);border-color:var(--line);color:var(--quiet)}
 .tabs{height:48px}.tab.current:after{background:var(--brand);height:2px}
 .btn{background:var(--surface);border-color:var(--line);color:var(--body)}
-.btn:hover{background:var(--surface-hover)}
+.btn:not(.primary):hover{background:var(--surface-hover)}
 #content{background:var(--canvas)}
 .real .sectionHead{min-height:62px;align-items:center;gap:9px;color:var(--quiet)}
 .real .sectionHead h2{font-size:14px;font-weight:650;letter-spacing:.01em}
@@ -421,11 +421,11 @@ body{background:var(--canvas)}
 .realPanel .realOpen .row .jump{color:var(--brand)}
 .realPanel .realMore{border-color:var(--line);color:var(--brand)}
 .realMore:hover{background:var(--pale)}
-.realPanel.is-running{border-color:#bcdccf}
-.realPanel.is-running .panelTop{box-shadow:inset 3px 0 #30a77f}
+.realPanel.is-fresh{border-color:#bcdccf}
+.realPanel.is-fresh .panelTop{box-shadow:inset 3px 0 #30a77f}
 .realPanel.is-waiting{border-color:#e9d1a9}
 .realPanel.is-waiting .panelTop{box-shadow:inset 3px 0 #d49a42}
-.realThread.is-running .realTitle:before,.realThread.is-waiting .realTitle:before{display:inline-block;content:'';width:7px;height:7px;border-radius:50%;margin:0 7px 2px 0;background:#269d75}
+.realThread.is-fresh .realTitle:before,.realThread.is-waiting .realTitle:before{display:inline-block;content:'';width:7px;height:7px;border-radius:50%;margin:0 7px 2px 0;background:#269d75}
 .realThread.is-waiting .realTitle:before{background:#c98a32;border-radius:2px;transform:rotate(45deg)}
 .realPanel:has(.unseen) .panelTop{background:var(--surface)}
 .realPanel:has(.question){border-color:#ead5b6}
@@ -452,7 +452,7 @@ body{background:var(--canvas)}
  .navitem .amber{background:#493726;color:#e9bc76}
  .navitem.selected .counter{background:#4a4269}
  .realPanel:hover{border-color:#53515f;box-shadow:0 6px 18px #0003}
- .realPanel.is-running{border-color:#426658}.realPanel.is-waiting,.realPanel:has(.question){border-color:#705a3e}
+ .realPanel.is-fresh{border-color:#426658}.realPanel.is-waiting,.realPanel:has(.question){border-color:#705a3e}
  .reportInfo{background:#30303c;color:var(--body)}
  .reportInfo .reportTop .tag{background:#433c5e;color:#c1b9ff}
  .question,.reportInfo .question{background:#4a3925;color:#edca91}
@@ -486,7 +486,7 @@ body{background:var(--canvas)}
 .real .realThread .blip,.real .panelTop .blip{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:11.5px;letter-spacing:.01em;border-radius:6px;padding:3px 7px;font-weight:580;line-height:1.35}
 .real .blip .i{width:14px;height:14px;margin:0}
 .real .blip.waiting,.real .navitem .counter.amber{color:var(--ask);background:var(--ask-light)}
-.real .blip.running,.real .navitem .counter.green{color:var(--run);background:var(--run-light)}
+.real .blip.fresh,.real .navitem .counter.green{color:var(--run);background:var(--run-light)}
 .real .navitem .num:empty,.real .sectionHead+ .sectionHead:empty{display:none}
 .real .realThread .blip{padding:0;background:none}
 .real .realThread .blip .i{width:13px;height:13px}
@@ -522,7 +522,7 @@ body{background:var(--canvas)}
 .real .tab{color:var(--body)}
 .real .tab.current{color:var(--brand)}
 .real .statusLabel{display:inline-flex;align-items:center;gap:6px}
-.real .statusLabel.waiting{color:var(--ask)}.real .statusLabel.running{color:var(--run)}
+.real .statusLabel.waiting{color:var(--ask)}.real .statusLabel.fresh{color:var(--run)}
 .real .realRowList .realOpen .row{gap:7px}
 .real .navitem.project .mini-state{margin-left:auto;color:var(--run)}
 .real .navitem.project .mini-state.waiting{color:var(--ask)}
@@ -535,7 +535,7 @@ body{background:var(--canvas)}
 @media(prefers-color-scheme:dark){
  :root{--run:#79d9b9;--run-light:#1c4037;--ask:#f4c574;--ask-light:#4f3923;--quiet:#a0a1b2}
  .parallelProjectIcon{filter:brightness(.86) saturate(.90)}
- .real .realPanel.is-running .panelTop{box-shadow:inset 3px 0 #64bf9d}
+ .real .realPanel.is-fresh .panelTop{box-shadow:inset 3px 0 #64bf9d}
  .real .realPanel.is-waiting .panelTop{box-shadow:inset 3px 0 #d4a653}
  .real .tag,.real .tab.current{color:var(--brand)}
  .btn.primary,.decision .btn.primary{color:white;border-color:#7067ef;background:#6258d8}
@@ -560,9 +560,9 @@ body{background:var(--canvas)}
 .real .realPanel .panelTop .blip .i{color:inherit}
 .real .realPanel .realThread .jump{font-size:0;gap:0}
 .real .realPanel .realThread .jump .i{width:15px;height:15px}
-.real .realPanel.is-running .realThread:only-of-type .row>.blip{display:none}
+.real .realPanel.is-fresh .realThread:only-of-type .row>.blip{display:none}
 .real .realPanel.is-waiting .realThread:only-of-type .row>.blip{display:none}
-.real .realPanel.is-running .realThread:only-of-type .row .time,.real .realPanel.is-waiting .realThread:only-of-type .row .time{margin-left:0}
+.real .realPanel.is-fresh .realThread:only-of-type .row .time,.real .realPanel.is-waiting .realThread:only-of-type .row .time{margin-left:0}
 .real .sectionHead .noActive{font-size:12px}
 .real .syncStatus{font-variant-numeric:tabular-nums}
 .real .realOpen .reportInfo .question{padding:5px 8px}
@@ -833,9 +833,9 @@ function chips(pairs){
  $('#filters').innerHTML=pairs.length?pairs.map(([k,label])=>`<button ${actions('clearOne',k)}><span class="cut">${esc(label)}</span>${icon('x','sm')}</button>`).join('')+'<button data-do="clearFilters">清除</button>':'';
 }
 
-const local={projects:[],threads:[],warnings:[],byId:new Map(),byProject:new Map(),seen:new Map(),marks:new Map(),ready:false,busy:false,opening:false,etag:'',stopped:false};
+const local={projects:[],threads:[],warnings:[],byId:new Map(),byProject:new Map(),marks:new Map(),ready:false,busy:false,opening:false,etag:'',stopped:false};
 function cacheTab(){
- try{sessionStorage.setItem('board-tab',JSON.stringify({seen:[...local.seen],marks:[...local.marks]}))}catch{}
+ try{sessionStorage.setItem('board-tab',JSON.stringify({marks:[...local.marks]}))}catch{}
 }
 function startLocal(){
  document.body.classList.add('real');
@@ -847,7 +847,7 @@ function startLocal(){
    const stored=JSON.parse(sessionStorage.getItem('board-tab')||'{}');
    const saved=JSON.parse(sessionStorage.getItem('board-reports')||'{}');
    reportLog=saved.items||[];reportSeen=new Set(saved.seen);
-   local.seen=new Map(stored.seen);local.marks=new Map(stored.marks);
+   local.marks=new Map(stored.marks);
  }catch{}
  $('.lower').innerHTML=`<button class="navitem" data-do="automatic">${icon('pulse')}自动同步<i id="autoSignal" class="connection end"></i></button>
  <button class="navitem" data-do="moreLocal">${icon('more')}更多<span id="signal" class="connection end"></span></button>`;
@@ -888,7 +888,7 @@ async function requestLocal(path,payload){
  return data;
 }
 const unreadReceipt=e=>e&&!e.seen&&!reportSeen.has(e.eventId);
-const hasChange=t=>!!unreadReceipt(linked(t)?.head)||(local.seen.get(t.id)??t.updatedAt)<t.updatedAt;
+const hasChange=t=>!!unreadReceipt(linked(t)?.head);
 
 async function syncLocal(manual=false){
  if(local.busy||local.stopped)return;
@@ -902,7 +902,14 @@ async function syncLocal(manual=false){
     local.etag='';
     throw new Error(data.warnings.join(' · '));
    }
-   const before=local.ready;
+   if(local.ready&&data.automatic?.status==='error'){
+    local.etag='';
+    local.automatic={...local.automatic,status:'error',issues:data.automatic.issues};
+    $('#autoSignal').className='connection end pending';
+    $('#autoSignal').title=autoStatus(local.automatic);
+    warning(data.automatic.issues.join(' · ')+' 已保留上次读取的结果。');
+    return;
+   }
    await linkAliases(data);
    if(local.stopped)return;
    Object.assign(local,data);
@@ -913,15 +920,10 @@ async function syncLocal(manual=false){
    local.byId=new Map(data.threads.map(t=>[t.id,t]));
    local.byProject=new Map(data.projects.map(p=>[p.id,p]));
    local.receipts=withAutomatic(reportLog);
-   for(const t of local.threads){
-     if(!local.seen.has(t.id))local.seen.set(t.id,before? -1:t.updatedAt);
-   }
    local.ready=true;cacheTab();
    if(scope.startsWith('p:')&&!local.byProject.has(scope.slice(2)))scope='all';
    render();
    if(dialog==='realDetail'){
-    const status=$('#turnStatus');
-    if(status&&local.byId.has(detail))status.textContent=turnLabel(local.byId.get(detail));
     if(!local.byId.has(detail)){closeModal();toast('这条会话已移出当前列表')}
     else if(local.byId.get(detail).updatedAt!==pendingVersion||linked(local.byId.get(detail))?.head?.eventId!==local.openedReport){
       if($('#note')?.matches(':focus')||$('#note')?.value!==(local.marks.get(detail)||'')||modal.querySelector('details[open]')){
@@ -945,39 +947,43 @@ async function syncLocal(manual=false){
  }finally{local.busy=false;$('#refreshing')?.classList.remove('spin')}
 }
 function localCompare(a,b){return (sort==='new'?b-a:a-b)}
-const genericResult=e=>e?.auto==='result'&&!e.question&&!e.next&&['本轮已结束，结果请到原会话查看','本轮已有回复，请到原会话查看','原会话有新回复'].includes(e.summary);
+const genericResult=e=>e?.auto==='result'&&!e.question&&!e.next&&['本轮已有回复，请到原会话查看','原会话有新回复'].includes(e.summary);
 function threadCue(t){
  if(active(t))return statusLabel(t);
  if(local.marks.has(t.id))return icon('flag','accent');
  const e=linked(t)?.head;
  if(genericResult(e)){
-  return '<span class="replyLabel">'+icon(e.source==='hook'?'chat':'clock','sm')+(e.source==='hook'?'收到回复':'本轮结束')+'</span>';
+  return '<span class="replyLabel">'+icon('chat','sm')+'已回复</span>';
  }
  return icon('clock');
 }
 function realThread(t,asRow=false){
  const p=local.byProject.get(t.projectId);
  const note=local.marks.get(t.id);
- return `<div class="realThread${waiting(t)?' is-waiting':running(t)?' is-running':''}" data-thread="${esc(t.id)}">
+ return `<div class="realThread${waiting(t)?' is-waiting':hasChange(t)?' is-fresh':''}" data-thread="${esc(t.id)}">
   <button class="realOpen" ${actions('openThread',t.id)} title="在 Codex 打开 · ${esc(t.title)}">
    ${asRow?projectIcon(p.id,p.name,23,true)+`<span class="projectLabel cut">${esc(p.name)}</span>`:''}
    <span class="realTitle clamp">${hasChange(t)?dots:''}${esc(t.title)}</span>
    ${localUpdate(t)}
    ${note&&!asRow?`<span class="nextline">${icon('next','sm')}<span class="cut">${esc(note)}</span></span>`:''}
-   <span class="row">${threadCue(t)}${time(latestTime(t))}
+   <span class="row">${threadCue(t)}${latestTime(t)?time(latestTime(t)):'<span class="time">暂无已确认的回复</span>'}
     <span class="jump">在 Codex 打开${icon('open')}</span>
    </span>
   </button>
   ${ibtn('realDetail','info','会话详情与标记',t.id)}
  </div>`;
 }
-const running=t=>t.state==='running'&&!waiting(t);
-const active=t=>running(t)||waiting(t);
-const priority=t=>waiting(t)?0:running(t)?1:2;
-const byPriority=(a,b)=>priority(a)-priority(b)||localCompare(latestTime(a),latestTime(b));
+const active=t=>waiting(t)||hasChange(t);
+const priority=t=>waiting(t)?0:hasChange(t)?1:2;
+const byPriority=(a,b)=>priority(a)-priority(b)||byResultTime(a,b);
+function byResultTime(a,b){
+ const x=latestTime(a),y=latestTime(b);
+ return (x&&y?localCompare(x,y):y-x)||a.id.localeCompare(b.id);
+}
 function statusLabel(t,cls='blip'){
- const wait=waiting(t),run=running(t);
- return !wait&&!run?'':'<span class="'+cls+' '+(wait?'waiting':'running')+'">'+icon(wait?'ask':'pulse','sm')+(wait?(linked(t)?.head?.auto==='approval'?'核对审批':'等我决定'):'进行中')+'</span>';
+ if(!active(t))return '';
+ const wait=waiting(t);
+ return '<span class="'+cls+' '+(wait?'waiting':'fresh')+'">'+icon(wait?'ask':'chat','sm')+(wait?'等我决定':'新回复')+'</span>';
 }
 function realPanel(p){
  const focus=p.focus;
@@ -985,7 +991,7 @@ function realPanel(p){
  const n=focus?Math.max(2,Math.min(4,shown.filter(active).length)):p.compact?1:3;
  const unseen=shown.slice(n).filter(hasChange).length;
  const top=shown[0],label=top?statusLabel(top,'blip end'):'';
- const state=label?(waiting(top)?' is-waiting':' is-running'):'';
+ const state=label?(waiting(top)?' is-waiting':' is-fresh'):'';
  return `<section class="panel realPanel${state}${p.compact?' compactProject':''}" data-project="${esc(p.id)}">
   <button class="panelTop" ${actions('project','p:'+p.id)}>${projectIcon(p.id,p.name,31,true)}<span class="cut" title="${esc(p.name)}">${esc(p.name)}</span>${label||`<span class="end num">${p.items.length?p.items.length+' 会话':''}</span>`}${icon('right','sm')}</button>
   ${shown.length?shown.slice(0,n).map(t=>realThread(t)).join(''):'<div class="realNone">暂无本机会话</div>'}
@@ -1003,8 +1009,8 @@ function homePanels(filtered){
  const expanded=!!local.expanded;
  const total=rest.length;
  const recent=expanded?rest:rest.slice(0,9);
- return (main.length?`<div class="sectionHead focusHeading">${icon('zap')}<h2>当前项目</h2><span>${main.length}</span></div>`+grid(main):'')+
- (total?`<div class="sectionHead">${icon('clock')}<h2>${expanded?'其他项目':sort==='new'?'最近项目':'早期项目'}</h2>${main.length?'':'<span class="noActive">暂无确认在运行的项目</span>'}
+ return (main.length?`<div class="sectionHead focusHeading">${icon('zap')}<h2>新回复与待决事项</h2><span>${main.length}</span></div>`+grid(main):'')+
+ (total?`<div class="sectionHead">${icon('clock')}<h2>${expanded?'其他项目':sort==='new'?'最近项目':'早期项目'}</h2>${main.length?'':'<span class="noActive">已看完新回复</span>'}
  ${total>9?`<button class="linkbtn end" data-do="expandProjects">${expanded?'收起':'查看全部'}${icon(expanded?'down':'right','sm')}</button>`:''}</div>`+grid(recent):'');
 }
 function realList(items){
@@ -1020,32 +1026,32 @@ function liveRender(){
  if(!local.ready||local.stopped)return;
  const projects=local.projects.map(p=>({...p,items:[]}));
  const groups=new Map(projects.map(p=>[p.id,p]));
- const threads=local.threads.slice().sort((a,b)=>localCompare(latestTime(a),latestTime(b)));
+ const threads=local.threads.slice().sort(byResultTime);
  for(const t of threads)groups.get(t.projectId)?.items.push(t);
  const changed=threads.filter(hasChange).length,flagged=threads.filter(t=>local.marks.has(t.id)).length;
- const labels={running:'进行中',all:'全部项目',changed:'有新变化',marked:'我的标记',waiting:'等我决定'};
+ const labels={all:'全部项目',changed:'未读更新',marked:'我的标记',waiting:'等我决定'};
  const chosen=scope.startsWith('p:')?groups.get(scope.slice(2)):null;
  head(chosen?.name||labels[scope],'本机 Codex',chosen?projectIcon(chosen.id,chosen.name,27,true):'');
  const count=projects.filter(p=>p.id!=='unassigned').length;
- const numRunning=threads.filter(running).length;
- const nav=navItem('all',labels.all,count,icon('grid'))+navItem('running',labels.running,numRunning,icon('pulse'),'green')+navItem('waiting',labels.waiting,threads.filter(waiting).length,icon('ask'),'amber')+navItem('changed',labels.changed,changed,icon('unread'),'blue')+navItem('marked',labels.marked,flagged,icon('flag'))+navTitle('本机项目',count)+(navFold?'':projects.map(p=>{
-   const activeItem=p.items.find(waiting)||p.items.find(running);
+ const nav=navItem('all',labels.all,count,icon('grid'))+navItem('waiting',labels.waiting,threads.filter(waiting).length,icon('ask'),'amber')+navItem('changed',labels.changed,changed,icon('unread'),'blue')+navItem('marked',labels.marked,flagged,icon('flag'))+navTitle('本机项目',count)+(navFold?'':projects.map(p=>{
+   const activeItem=p.items.find(waiting);
    const visual=projectIcon(p.id,p.name,21,true)+(p.items.some(hasChange)?dots:'');
-   const n=activeItem?`<span class="mini-state ${waiting(activeItem)?'waiting':''}" aria-label="${waiting(activeItem)?'等我决定':'进行中'}">${icon(waiting(activeItem)?'ask':'pulse')}</span>`:p.items.length;
+   const n=activeItem?`<span class="mini-state waiting" aria-label="等我决定">${icon('ask')}</span>`:p.items.filter(t=>latestTime(t)>0).length;
    return navItem('p:'+p.id,p.name,n,visual,'',true);
  }).join(''));
  if(local.nav!==nav){$('#nav').innerHTML=nav;local.nav=nav}
  const q=query.trim().toLowerCase(),byDate=stage==='today';
+ const browse=view==='board'&&!byDate&&(chosen||q||scope==='marked');
  const filtered=projects.filter(p=>!chosen||chosen===p).map(p=>{
   const match=p.name.toLowerCase().includes(q);
-  const items=p.items.filter(t=>(match||t.title.toLowerCase().includes(q)||[linked(t)?.head?.summary,linked(t)?.head?.next,linked(t)?.head?.question,local.marks.get(t.id)].some(s=>s?.toLowerCase().includes(q)))&&(scope!=='running'||running(t))&&(scope!=='waiting'||waiting(t))&&(scope!=='changed'||hasChange(t))&&(scope!=='marked'||local.marks.has(t.id))&&(!byDate||dayLabel(latestTime(t))==='今天'));
-  return {...p,items,show:items.length||(match&&!p.items.length&&!byDate&&(chosen||scope==='all'))};
+  const items=p.items.filter(t=>(browse||latestTime(t)>0)&&(match||t.title.toLowerCase().includes(q)||[linked(t)?.head?.summary,linked(t)?.head?.next,linked(t)?.head?.question,local.marks.get(t.id)].some(s=>s?.toLowerCase().includes(q)))&&(scope!=='waiting'||waiting(t))&&(scope!=='changed'||hasChange(t))&&(scope!=='marked'||local.marks.has(t.id))&&(!byDate||dayLabel(latestTime(t))==='今天'));
+  return {...p,items,show:items.length||(browse&&match&&!p.items.length&&(chosen||scope==='all'))};
  }).filter(p=>p.show).sort((a,b)=>{
    if(a.id==='unassigned'||b.id==='unassigned')return (a.id==='unassigned')-(b.id==='unassigned');
    if(!a.items.length||!b.items.length)return b.items.length-a.items.length;
-   return localCompare(latestTime(a.items[0]),latestTime(b.items[0]));
+   return byResultTime(a.items[0],b.items[0]);
  });
- const items=filtered.flatMap(p=>p.items).sort((a,b)=>localCompare(latestTime(a),latestTime(b)));
+ const items=filtered.flatMap(p=>p.items).sort(byResultTime);
  chips([...(stage?[['stage','今天更新']]:[]),...(q?[['query',query]]:[])]);
  $('[data-do=filter]').classList.toggle('accent',byDate);
  $('[data-do=sort] span').textContent=sort==='new'?'最近更新':'最早更新';
@@ -1056,7 +1062,7 @@ function liveRender(){
   ${scope==='changed'&&items.length?btn('seenAll','全部标为已读','tiny end'):''}
  </div>`;
  if(!filtered.length||(!items.length&&(chosen||view==='activity'))){
-  const why=chosen&&!chosen.items.length?'该项目暂无本机会话':q||byDate?'没有匹配的项目或会话':scope==='running'?'暂无确认在运行的项目':scope==='waiting'?'暂无待决问题':scope==='marked'?'在会话详情中添加标记':scope==='changed'?'暂无未读变化':'暂无本机项目';
+  const why=chosen&&!chosen.items.length?'该项目暂无本机会话':q||byDate?'没有匹配的项目或会话':scope==='waiting'?'暂无待决问题':scope==='marked'?'在会话详情中添加标记':scope==='changed'?'暂无未读更新':projects.length?'暂无已确认的回复，可从项目列表查看会话':'暂无本机项目';
   surface.innerHTML=(items.length?header:'')+empty(why,q||byDate?'clearFilters':!projects.length?'refresh':'goAll',q||byDate?'清空筛选':!projects.length?'刷新':'全部项目');return;
  }
  if(view==='board'&&scope==='all'&&!q&&!byDate){
@@ -1073,14 +1079,12 @@ async function prefer(change){
    return true;
  }catch(err){if(dialog)error(err.message);else warning(err.message);return false}
 }
-const turnLabel=t=>'运行状态 · '+({unknown:'未知',running:'运行中',idle:'空闲'}[t.state]||'未知');
 function realDetail(id){
  const t=local.byId.get(id);if(!t)return;
  const p=local.byProject.get(t.projectId);detail=id;pendingVersion=t.updatedAt;local.openedReport=linked(t)?.head?.eventId;
  openModal('realDetail',projectIcon(p.id,p.name,24,true)+`<span class="cut">${esc(p.name)}</span>`,`
-   <div class="row"><span class="tag">本机会话</span><span class="muted small">${stamp(t.updatedAt)} 更新</span></div>
+   <div class="row"><span class="tag">本机会话</span><span class="muted small">${latestTime(t)?stamp(latestTime(t))+' 更新':'暂无已确认的回复'}</span></div>
    <h2 class="taskTitle wrap">${esc(t.title)}</h2>
-   <p class="tip" id="turnStatus">${turnLabel(t)}</p>
    <div class="actions row">${btn('openThread','在 Codex 打开','primary',id,'open')}${btn('project','同项目会话','','p:'+p.id,'chat')}</div>
    ${reporting(t)}
    <div class="segment">
@@ -1089,7 +1093,7 @@ function realDetail(id){
     <textarea class="field" id="note" placeholder="写下下一步（可选）" maxlength="240">${esc(local.marks.get(id)||'')}</textarea>
     <div class="actions row">${btn('markThread',local.marks.has(id)?'保存标记':'添加标记','soft',id,'flag')}${local.marks.has(id)?btn('unmarkThread','取消标记','',id):''}${hasChange(t)?btn('seen','已查看','',id):''}</div>
    </div>
-   <div class="segment"><h3>数据来源</h3><p class="small">项目归属和轮次状态取自本机 Codex。摘要由本地钩子提取，实际结论和审批状态请在原会话确认。</p></div>${problem}`,true);
+   <div class="segment"><h3>数据来源</h3><p class="small">项目归属和最终答复时间取自本机 Codex。摘要由本地钩子提取，完整结论请在原会话查看。</p></div>${problem}`,true);
 }
 async function liveAction(act,k){
  if(act==='automatic')return showAutomatic();
@@ -1105,12 +1109,12 @@ async function liveAction(act,k){
    if(act!=='seen'&&!await prefer({id:k,note:act==='markThread'?$('#note').value.trim():null}))return;
    if(act==='seen'){
      if(local.openedReport&&!await markReports([local.openedReport]))return;
-     local.seen.set(k,pendingVersion);storeReports();
+     storeReports();
    }
    cacheTab();closeModal();render();toast(act==='seen'?'已清除这条变化标记':act==='markThread'?'标记已保存到本机':'已取消标记');return;
  }
  if(act==='seenAll'){
-   const group=local.filtered;if(!await markReports(group.map(t=>linked(t)?.head?.eventId)))return;for(const t of group)local.seen.set(t.id,t.updatedAt);storeReports();
+   const group=local.filtered;if(!await markReports(group.map(t=>linked(t)?.head?.eventId)))return;storeReports();
    cacheTab();render();return;
  }
  if(act==='openThread'&&!local.opening&&local.byId.has(k)){
@@ -1119,12 +1123,12 @@ async function liveAction(act,k){
    try{
      await requestLocal('open',{id:k});
      if(reportId&&!await markReports([reportId]))return;
-     local.seen.set(k,version);storeReports();cacheTab();render();toast('已向系统请求打开这条 Codex 会话');
+     storeReports();cacheTab();render();toast('已向系统请求打开这条 Codex 会话');
      if(dialog==='realDetail'&&local.byId.get(k)?.updatedAt===version)$('[data-do=seen]')?.remove();
    }catch(err){error(err.message)}
    finally{local.opening=false}
  }
- if(act==='about')openModal('about','本机联动',`<p>本页只读取本机 Codex 的项目与会话元数据。点项目查看会话，点会话标题请求系统打开对应的 Codex 会话。</p><div class="segment"><h3>有新变化</h3><p>页面可见时每 6 秒检查一次。本机事件自动按会话归属合并，可在「自动同步」中查看接收状态。首次读取之后新增或更新时间变晚的会话会标紫点。运行状态未知时，时间变化不能说明任务已完成。</p></div><div class="segment"><h3>本地范围</h3><p>自动进展、标记和偏好保存在本机，手动导入仅用于当前窗口。关闭应用会停止看板服务。演示数据仅在单独双击 HTML 时显示。</p></div><div class="actions row">${btn('close','知道了','primary end')}</div>`);
+ if(act==='about')openModal('about','本机联动',`<p>本页只读取本机 Codex 的项目与会话元数据。点项目查看会话，点会话标题请求系统打开对应的 Codex 会话。</p><div class="segment"><h3>有新变化</h3><p>页面可见时约每 6 秒检查一次。只有一轮请求结束并有最终答复，才会更新卡片。紫点表示未读，回复不代表任务已完成。</p></div><div class="segment"><h3>本地范围</h3><p>自动进展、标记和偏好保存在本机，手动导入仅用于当前窗口。关闭应用会停止看板服务。演示数据仅在单独双击 HTML 时显示。</p></div><div class="actions row">${btn('close','知道了','primary end')}</div>`);
  if(act==='stop')openModal('stop','结束本机联动？',`<p>会关闭本次本地服务，保留标记与偏好。全局钩子仍会在新进展出现时记录到本机。</p>${problem}<div class="row actions">${btn('close','取消','end')}${btn('stopConfirmed','结束联动','primary')}</div>`);
  if(act==='stopConfirmed'){
    try{
@@ -1151,16 +1155,15 @@ const linked=t=>local.receipts?.get(t.id);
 const latestTime=t=>Math.max(t.updatedAt,dateOf(linked(t)?.head||{})||0);
 const waiting=t=>!!linked(t)?.head?.question;
 function autoStatus(a){
- return ({off:'未安装自动同步',received:'已收到自动进展',waiting:'已配置，尚未收到钩子事件',partial:'部分来源不可用',error:'自动同步配置或数据异常'})[a.status]||'正在检查';
+ return ({off:'未安装自动同步',received:'已同步最终答复',waiting:'已配置，等待首次答复',partial:'部分来源不可用',error:'自动同步配置或数据异常'})[a.status]||'正在检查';
 }
 function showAutomatic(){
  const a=local.automatic||{status:'off'};
  openModal('automatic','自动同步',`<div class="row"><span class="connection ${a.status==='received'?'live':'pending'}"></span><strong>${autoStatus(a)}</strong></div>
   ${(a.issues||[]).map(s=>`<p class="err">${esc(s)}</p>`).join('')}
-  ${a.latest?`<p class="tip">最近一次钩子记录 · ${stamp(a.latest)}</p>`:''}
-  ${a.pending?`<p class="tip">${a.pending} 个会话尚未匹配可见目录。匹配前不会混入项目。</p>`:''}
-  <div class="segment"><h3>自动接收</h3><p>全局钩子在本机记录新一轮开始、权限请求、回复和中断。无需选择文件，关闭看板后仍可累积。再次打开时，紫点表示有尚未查看的变化。</p></div>
-  <div class="segment"><h3>轮次与摘要</h3><p>旧会话未加载钩子时，用启用后的轮次状态补充。摘要只提取可识别的结果和待决提示。轮次结束不代表工作完成。权限请求可能已经处理，需回到原会话确认。</p></div>
+  ${a.latest?`<p class="tip">最近一次回复 · ${stamp(a.latest)}</p>`:''}
+  <div class="segment"><h3>自动接收</h3><p>只在一轮请求结束且有最终答复时更新。生成中、工具调用和审批都不会改动上次结果。看板关闭后也能接收。</p></div>
+  <div class="segment"><h3>轮次与摘要</h3><p>摘要只提取可识别的结果和待决问题。缺少摘要时，若 Codex 已确认最终答复，卡片仅提示有回复。完整内容请打开原会话。</p></div>
   <div class="segment"><h3>本机保存</h3><p>仅保存有限的进展提示与标识，最多 10,000 条，保留至多 90 天。配置改变后，可在 Codex 的 Hooks 设置核对本看板的 4 个事件。</p></div>
   <div class="actions row">${btn('close','知道了','primary end')}</div>`);
 }
@@ -1189,7 +1192,7 @@ function withAutomatic(manual){
 }
 function receiptLabel(e){
  if(!e.auto)return eventLabel(e);
- return ({approval:'发起过审批',start:'本轮开始',interrupt:'已中断',failure:'运行失败',result:e.question?'等我决定':'本轮结束'})[e.auto];
+ return e.question?'等我决定':'已回复';
 }
 function storeReports(){
  try{
@@ -1255,20 +1258,19 @@ function localUpdate(t,full=false){
  if(!item)return '';
  const e=item.head;
  const last=item.history.reduce((a,b)=>dateOf(b)>dateOf(a)?b:a);
- if(!full&&e?.auto==='start'&&last.kind!=='session_end')return '';
  if(!full&&e?.auto&&last.kind!=='session_end'){
   if(genericResult(e))return '';
   const text=e.question?'<span class="question">'+icon('ask','sm')+esc(e.question)+'</span>':`<span class="clamp">${esc(e.summary)}</span>`;
   return `<span class="reportInfo">${text}${e.next&&!e.question&&e.source==='hook'&&!e.next.startsWith('回到原会话')?`<span class="nextline">${icon('next','sm')}${esc(e.next)}</span>`:''}</span>`;
  }
  return `<span class="reportInfo">
-   <span class="reportTop"><span class="tag">${e?.auto?(e.source==='hook'?'自动同步':'轮次状态'):'本地上报'}</span> ${e?receiptLabel(e):'仅会话结束'} · ${since(dateOf(e||last))}</span>
+   <span class="reportTop"><span class="tag">${e?.auto?(e.source==='hook'?'自动同步':'答复记录'):'本地上报'}</span> ${e?receiptLabel(e):'仅会话结束'} · ${since(dateOf(e||last))}</span>
    ${e?`<span class="wrap">${esc(e.summary)}</span>${e.next?`<span class="nextline">${icon('next','sm')}${esc(e.next)}</span>`:''}${e.question?`<span class="question">${icon('ask','sm')}${esc(e.question)}</span>`:''}`:''}
    ${last.kind==='session_end'?'<span class="muted small">已上报会话结束，任务状态保留</span>':''}
   </span>${full?`<details><summary>进展记录 · ${item.history.length} 条</summary>${item.history.map(x=>`<div class="segment"><b>${stamp(dateOf(x))} · ${receiptLabel(x)}</b><p>${esc(x.summary)}</p>${x.next?`<p>下一步 · ${esc(x.next)}</p>`:''}${x.question?`<p>待决定 · ${esc(x.question)}</p>`:''}</div>`).join('')}</details>`:''}`;
 }
 function reporting(t){
- return `<div class="segment"><h3>会话进展</h3>${localUpdate(t,true)||'<p class="small">暂无可显示的进展。启用自动同步后的变化将在这里出现。</p>'}
+ return `<div class="segment"><h3>会话进展</h3>${localUpdate(t,true)||'<p class="small">启用同步后，已确认的答复将在这里显示。</p>'}
    <details><summary>可选 · 手动补充一条进展</summary>
     <p class="tip">在原型目录运行。将示例内容换成实际进展，没有待决问题就删掉 --question 及其内容。每次新上报请重新打开详情生成新命令。</p>
     <pre id="sampleCommand">${esc(commandFor(t))}</pre>${btn('copy','复制命令','tiny','','copy')}

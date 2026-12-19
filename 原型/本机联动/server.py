@@ -17,7 +17,7 @@ import sys
 
 from codex_meta import snapshot
 from progress import (progress, mark_seen, _home, preferences, save_preference,
-                      annotate_running, ERRORS)
+                      ERRORS)
 
 
 BOARD_FILE = Path(__file__).resolve().parent.parent / "任务看板.html"
@@ -56,7 +56,7 @@ def signature():
     dbs.extend(home.glob('state_*.sqlite'))
     dbs.extend(home.glob('thread_history_*.sqlite'))
     paths = [home/'hooks.json', folder, folder/'install.json', folder/'seen.json',
-             folder/'preferences.json', folder/'backlog', home/'skills/parallel-board/SKILL.md',
+             folder/'preferences.json', folder/'published.json', folder/'backlog', home/'skills/parallel-board/SKILL.md',
              home/'skills/parallel-board/scripts/capture.py', home/'skills/parallel-board/scripts/digest.py',
              home/'skills/parallel-board/scripts/receive']
     for db in sorted(dbs):
@@ -134,8 +134,8 @@ class BoardServer(ThreadingHTTPServer):
             if self.cache and self.stamp == stamp and now < self.expires:
                 return self.cache
             board = snapshot()
-            annotate_running(board["threads"])
-            board["automatic"] = progress(board["threads"])
+            retry = []
+            board["automatic"] = progress(board["threads"], retry)
             try:
                 board["preferences"] = preferences()
             except ERRORS:
@@ -143,6 +143,8 @@ class BoardServer(ThreadingHTTPServer):
             body = json_bytes(board)
             etag = f'"{hashlib.sha256(body).hexdigest()}"'
             self.expires = now + (2 if board["warnings"] or board["automatic"]["issues"] else 120)
+            if retry:
+                self.expires = min(self.expires, now + max(0, min(retry) / 1000 - time.time()))
             self.stamp = stamp if stamp == signature() else None
             self.cache = body, etag
             return self.cache

@@ -25,3 +25,10 @@ board-update.json
 hooks.json
 board-updates.json
 /原型/自动同步/parallel-board/scripts/receive
+hooks-before-*.json
+**/parallel-board/install.json
+**/parallel-board/seen.json
+**/parallel-board/published.json
+**/parallel-board/preferences.json
+**/parallel-board/*.lock
+**/parallel-board/backlog/

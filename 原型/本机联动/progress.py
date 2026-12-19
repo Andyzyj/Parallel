@@ -15,13 +15,9 @@ import time
 from codex_meta import _rows, _valid_id
 
 DAY = 86_400_000
-KINDS = ('start', 'approval', 'result', 'interrupt')
-HISTORY = {
-    'inProgress': ('start', '本轮已开始'),
-    'interrupted': ('interrupt', '本轮已中断'),
-    'failed': ('failure', '本轮运行失败，请到原会话查看'),
-    'completed': ('result', '本轮已结束，结果请到原会话查看'),
-}
+# Host completion times are whole seconds. Give the asynchronous Stop hook
+# its two-second execution window plus rounding before using metadata alone.
+STOP_GRACE_MS = 3000
 HOOKS = ('UserPromptSubmit', 'PermissionRequest', 'Stop', 'Interrupt')
 SKILL = 'skills/parallel-board'
 ERRORS = (ValueError, TypeError, sqlite3.Error, OSError, KeyError, RecursionError, AttributeError)
@@ -79,157 +75,198 @@ def _read_events(folder, start):
     _safe(path)
     return _rows(path, """
         SELECT event_id,thread_id,turn_id,kind,at_ms,summary,next_text,question
-        FROM events WHERE at_ms>=? ORDER BY at_ms DESC,rowid DESC LIMIT 10000
+        FROM events WHERE kind='result' AND at_ms>=? ORDER BY at_ms DESC,rowid DESC LIMIT 10000
     """, (start,))
 
 
-def _read_turns(home, start, visible):
+def _read_turns(home, visible, start):
     states = [path for path in home.glob('thread_history_*.sqlite')
               if re.fullmatch(r'thread_history_[0-9]+\.sqlite', path.name)]
     if not states:
         raise FileNotFoundError
     db = max(states, key=lambda p: int(p.stem.rsplit('_', 1)[1]))
-    # Only lifecycle fields. No prompts, tool I/O, error text or transcript offsets.
+    # A final item can exist while streaming, and Stop can fire on commentary
+    # alone. A delegated turn can also finish before the user's own answer.
+    # Keep a single pre-sync baseline. Cap the timeline after empty replies
+    # are removed, or they can push the last real answer out of the window.
     return _rows(db, """
-        SELECT thread_id,turn_id,status,started_at,completed_at
-        FROM thread_turns
-        WHERE thread_id IN (SELECT value FROM json_each(?))
-          AND COALESCE(completed_at,started_at)*1000>=?
-        ORDER BY COALESCE(completed_at,started_at) DESC, turn_id DESC LIMIT 10000
-    """, (json.dumps(sorted(visible)), start))
+        SELECT thread_id,turn_id,completed_at FROM (
+            SELECT thread_id,turn_id,completed_at,rollout_ordinal,
+                sum(completed_at < ?) OVER (
+                    PARTITION BY thread_id ORDER BY rollout_ordinal DESC ROWS UNBOUNDED PRECEDING
+                ) AS historical
+            FROM thread_turns
+            WHERE thread_id IN (SELECT value FROM json_each(?))
+              AND status='completed' AND completed_at IS NOT NULL
+              AND started_at <= completed_at
+              AND length(trim(first_user_item_id)) > 0
+              AND length(trim(final_agent_item_id)) > 0
+              AND (root_turn_id IS NULL OR root_turn_id=turn_id)
+        ) WHERE historical <= 1 ORDER BY thread_id, rollout_ordinal DESC
+    """, (start // 1000, json.dumps(sorted(visible))))
 
 
 def _event_id(thread, turn, kind):
     return hashlib.sha256(f'{thread}/{turn}/{kind}'.encode()).hexdigest()
 
 
-def _merge(raw, lifecycle, visible, read, now, since=None):
-    rows, pending, newest = {}, set(), 0
-    final = {(tid, turn) for tid, turn, status, _, _ in lifecycle if status in ('failed', 'interrupted')}
-    for key, tid, turn, kind, ts, summary, step, question in raw:
-        if not ((tid in visible or _valid_id(tid)) and kind in KINDS and key == _event_id(tid, turn, kind)
-                and type(ts) is int and ts <= now + 60_000
-                and all(isinstance(s, str) and len(s) <= 240 for s in (summary, step, question))):
-            raise ValueError
-        newest = max(ts, newest)
-        if tid not in visible:
-            pending.add(tid)
-            continue
-        if kind == 'result' and (tid, turn) in final:
-            continue
-        rows[(tid, turn, kind)] = (key, ts, summary, step, question, 'hook')
-    for tid, turn, status, began, ended in lifecycle:
-        if status not in HISTORY or not isinstance(turn, str) or not TURN_ID.fullmatch(turn) or tid not in visible:
-            continue
-        kind, summary = HISTORY[status]
-        if (since is not None and kind != 'start' and began * 1000 >= since
-                and began * 1000 <= now + 60_000 and (tid, turn, 'start') not in rows):
-            rows[(tid, turn, 'start')] = (_event_id(tid, turn, 'start'), began * 1000,
-                                           HISTORY['inProgress'][1], '', '', 'turn')
-        ts = (ended or began) * 1000
-        if ts > now + 60_000:
-            continue
-        if (tid, turn, kind) in rows or (kind == 'result' and (tid, turn, 'interrupt') in rows):
-            continue
-        if kind == 'start' and any((tid, turn, k) in rows for k in KINDS):
-            continue
-        if kind != 'start':
-            # Turn timestamps use whole seconds. Never let a preceding approval
-            # remain the latest state merely because its hook has finer precision.
-            for k in ('start', 'approval'):
-                if (tid, turn, k) in rows:
-                    ts = max(ts, rows[(tid, turn, k)][1] + 1)
-            if kind in ('failure', 'interrupt'):
-                rows.pop((tid, turn, 'result'), None)
-        version = 'turn-result' if kind == 'result' else kind
-        rows[(tid, turn, kind)] = (_event_id(tid, turn, version), ts, summary, '', '', 'turn')
-    # Wall times mix asynchronous callbacks in milliseconds and history in whole
-    # seconds. Within one thread prefer the actual turn order, then the terminal event.
-    result = []
-    by_thread = {}
-    phases = {'start': 0, 'approval': 1, 'result': 2, 'interrupt': 3, 'failure': 4}
-    for (tid, turn, kind), row in rows.items():
-        by_thread.setdefault(tid, []).append((turn, kind, row))
-    for tid, items in by_thread.items():
-        first = {}
-        for turn, kind, row in items:
-            first[turn] = min(first.get(turn, row[1]), row[1])
-        versioned = all(len(turn) == 36 and turn[14] == '7' for turn in first)
-        items.sort(key=lambda r: (r[0] if versioned else first[r[0]], phases[r[1]], r[2][1]), reverse=True)
-        for i, (_, kind, row) in enumerate(items[:18]):
-            key, ts, summary, step, question, origin = row
-            result.append(dict(id=key, threadId=tid, kind=kind, at=ts, summary=summary, next=step,
-                               question=question, origin=origin, read=key in read, current=i == 0))
-    result.sort(key=lambda e: (e['current'],e['at']), reverse=True)
-    return result, len(pending), newest
-
-
-def _with_backlog(raw, retry):
-    # Apply the same ordering as the writer even while its SQLite lock is busy.
-    phase = {'start': 0, 'approval': 1, 'result': 2, 'interrupt': 2}
-    latest, seen = {}, set()
-    for _, tid, turn, kind, ts, *_ in raw:
-        latest.setdefault(tid, (turn, kind, ts))
-        seen.add((tid, turn))
-    for row in sorted(retry, key=lambda r: (r[4], r[2], phase[r[3]])):
-        key, tid, turn, kind, ts, *parts = row
-        if (not _valid_id(tid) or not isinstance(turn, str)
-                or not (TURN_ID.fullmatch(turn) or re.fullmatch('t-[0-9a-f]{64}', turn))
-                or key != _event_id(tid, turn, kind) or ts > time.time_ns() // 1000000 + 60000
-                or not all(isinstance(x, str) and len(x) <= 240 for x in parts)):
-            raise ValueError
-        if tid in latest:
-            last_turn, previous, at = latest[tid]
-            if turn == last_turn:
-                if phase[kind] <= phase[previous]:
-                    continue
-            elif ((tid, turn) in seen or
-                    (turn < last_turn if len(turn) == len(last_turn) == 36 and turn[14] == last_turn[14] == '7'
-                     else ts < at)):
-                continue
-            ts = max(ts, at + 1)
-        latest[tid] = turn, kind, ts
-        seen.add((tid, turn))
-        raw.append((key, tid, turn, kind, ts, *parts))
-    return raw
-
-
-def _seen(folder):
-    path = folder/'seen.json'
+def _timestamps(path):
     if not path.exists():
         return {}
     _safe(path)
+    if path.stat().st_size > 1024*1024:
+        raise ValueError
     data = json.loads(path.read_bytes())
     if not isinstance(data, dict) or not all(KEY.fullmatch(k) and type(v) is int for k, v in data.items()):
         raise ValueError
     return data
 
 
-def progress(threads):
+def _save(path, values):
+    fd, tmp = tempfile.mkstemp(dir=path.parent)
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as handle:
+            json.dump(values, handle, ensure_ascii=False)
+        os.replace(tmp, path)
+    finally:
+        Path(tmp).unlink(missing_ok=True)
+
+
+def _published(path):
+    if not path.exists():
+        return {}
+    _safe(path)
+    if path.stat().st_size > 32*1024*1024:
+        raise ValueError
+    data = json.loads(path.read_bytes())
+    if not isinstance(data, dict) or len(data) > 10000:
+        raise ValueError
+    for key, value in data.items():
+        if not (KEY.fullmatch(key) and isinstance(value, list) and len(value) >= 2
+                and type(value[0]) is int and (value[1:] in (['empty'], ['turn'])
+                or value[1] == 'hook' and len(value) == 5
+                and all(isinstance(s, str) and len(s) <= 240 for s in value[2:]))):
+            raise ValueError
+    return data
+
+
+def _remember(folder, previous, decisions):
+    # Only cache a thread's current sanitized hint. A new start can evict
+    # that exact Stop from the bounded inbox before there is a new answer.
+    if len(decisions) > 10000:
+        decisions = dict(sorted(decisions.items(), key=lambda item: item[1][0])[-10000:])
+    if decisions == previous:
+        return
+    path = folder/'published.json'
+    with os.fdopen(os.open(folder/'published.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW |
+                          os.O_NONBLOCK, 0o600), 'r+b') as lock:
+        _safe(folder/'published.lock')
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if _published(path) != previous:
+            raise OSError
+        _save(path, decisions)
+
+
+def _publish(threads, turns, raw, read, folder, start, now, retry):
+    summaries = {}
+    for key, tid, turn, kind, ts, summary, step, question in raw:
+        if kind != 'result':
+            continue
+        if (not _valid_id(tid) or not isinstance(turn, str) or key != _event_id(tid, turn, kind)
+                or type(ts) is not int or ts > now + 60_000
+                or not all(isinstance(s, str) and len(s) <= 240 for s in (summary, step, question))):
+            raise ValueError
+        if not summary.strip() or summary == '本轮暂无可用摘要':
+            summaries.setdefault(key, ['empty'])
+        else:
+            summaries.setdefault(key, ['hook', summary, step, question])
+    catalog = {t['id']: t for t in threads}
+    previous = _published(folder/'published.json')
+    decisions, counts, events = {}, {}, []
+    for tid, turn, ended in turns:
+        if (tid not in catalog or not isinstance(turn, str) or not TURN_ID.fullmatch(turn)
+                or type(ended) is not int or not 0 < ended * 1000 <= now + 60000):
+            continue
+        count = counts.get(tid, 0)
+        if count >= 18:
+            continue
+        at = ended * 1000
+        key = _event_id(tid, turn, 'result')
+        # A matching receipt proves the reply crossed the activation boundary,
+        # even if the host rounded its completion time down to the same second.
+        if at < start and (at + 999 < start or key not in summaries and key not in previous):
+            if not count:
+                catalog[tid]['updatedAt'] = at
+            counts[tid] = 18
+            continue
+        if key in previous:
+            decision = previous[key]
+        elif key in summaries:
+            decision = [at, *summaries[key]]
+        elif now < at + STOP_GRACE_MS:
+            retry.append(at + STOP_GRACE_MS)
+            continue
+        else:
+            decision = [at, 'turn']
+        at, origin = decision[:2]
+        if origin != 'hook' or not count:
+            decisions[key] = decision
+        if origin == 'empty':
+            continue
+        if not count:
+            catalog[tid]['updatedAt'] = at
+        counts[tid] = count + 1
+        summary, step, question = decision[2:] if origin == 'hook' else ('原会话有新回复', '', '')
+        # Older builds assigned a second key to the same metadata-only answer.
+        seen = key in read or _event_id(tid, turn, 'turn-result') in read
+        events.append(dict(id=key, threadId=tid, kind='result', at=at, summary=summary,
+                           next=step, question=question, origin=origin, read=seen, current=count == 0))
+    _remember(folder, previous, decisions)
+    events.sort(key=lambda e: (e['current'], e['at']), reverse=True)
+    return events
+
+
+def _seen(folder):
+    return _timestamps(folder/'seen.json')
+
+
+def progress(threads, retry=None):
     home = _home()
     folder = home/'parallel-board'
     state = dict(status='off', issues=[], events=[], pending=0, latest=0)
-    if not (folder/'install.json').exists():
-        return state
     now = time.time_ns()//1_000_000
     try:
-        since = _config(home, folder)
+        since = _config(home, folder) if (folder/'install.json').exists() else None
     except ERRORS:
         state.update(status='error', issues=['自动同步配置不完整或安装文件已改变。'])
         return state
-    start = max(now-90*DAY, since)
-    visible = {t['id'] for t in threads}
-    issues = state['issues']
+    start = max(now-90*DAY, since) if since else now
+    if not threads:
+        if since:
+            state.update(status='waiting', since=since)
+        return state
+    try:
+        turns = _read_turns(home, {t['id'] for t in threads}, start)
+    except ERRORS:
+        state.update(status='error', issues=['无法确认最终答复，请检查本机 Codex 的轮次记录。'])
+        return state
+    if not since:
+        latest = {}
+        for tid, _, ended in turns:
+            if type(ended) is int and 0 < ended * 1000 <= now:
+                latest.setdefault(tid, ended * 1000)
+        for t in threads:
+            t['updatedAt'] = latest.get(t['id'], 0)
+        return state
     try:
         raw = _read_events(folder, start)
     except ERRORS:
-        raw = []
-        issues.append('本地进展库暂时不可读。')
+        state.update(status='error', issues=['本地进展库暂时不可读。'])
+        return state
     try:
         fallback = folder/'backlog'
         if fallback.exists():
             _safe(fallback, True)
-            retry = []
             for i, path in enumerate(fallback.glob('*.json')):
                 if i >= 128:
                     raise ValueError
@@ -239,30 +276,21 @@ def progress(threads):
                 record = json.loads(path.read_bytes())
                 if not isinstance(record, list) or len(record) != 8 or record[0] != path.stem:
                     raise ValueError
-                if type(record[4]) is int and record[4] >= start:
-                    retry.append(record)
-            if retry:
-                raw = _with_backlog(raw.copy(), retry)
-                issues.append('有进展暂存在本机，已合并显示。')
+                if record[3] == 'result' and type(record[4]) is int and record[4] >= start:
+                    raw.append(record)
     except ERRORS:
-        issues.append('暂存进展无法读取。')
-    try:
-        lifecycle = _read_turns(home, start, visible)
-    except ERRORS:
-        lifecycle = []
-        issues.append('轮次状态暂时不可读，仅显示已接收的事件。')
+        state.update(status='error', issues=['暂存进展无法读取。'])
+        return state
     try:
         read = _seen(folder)
+        events = _publish(threads, turns, raw, read, folder, start, now, retry if retry is not None else [])
     except ERRORS:
-        read = {}
-        issues.append('本机已读标记无法读取。')
-    try:
-        events, pending, newest = _merge(raw, lifecycle, visible, read, now, start)
-    except ERRORS:
-        state.update(status='error', issues=['进展记录格式异常，请检查本地进展库。'])
+        state.update(status='error', issues=['无法确认本机结果或已读标记，请检查本地进展库。'])
         return state
-    state.update(status='partial' if issues else 'received' if newest else 'waiting',
-                 events=events, pending=pending, latest=newest, since=since)
+    newest = max((e['at'] for e in events), default=0)
+    state.update(status='received' if events else 'waiting', events=events, latest=newest, since=since)
+    if any(e['origin'] == 'hook' for e in events) and not (folder/'progress.sqlite3').exists():
+        state.update(status='partial', issues=['本地进展库暂时不可用，已保留确认过的摘要。'])
     return state
 
 
@@ -280,37 +308,8 @@ def mark_seen(ids, events):
         seen = {k: ts for k, ts in _seen(folder).items() if ts > now-90*DAY}
         seen.update(dict.fromkeys(ids, now))
         if len(seen) > 10000:
-            seen = dict(sorted(seen.items(), key=lambda pair: pair[1])[-10000:])
-        fd, tmp = tempfile.mkstemp(dir=folder)
-        try:
-            with os.fdopen(fd, 'w') as handle:
-                json.dump(seen, handle)
-            os.replace(tmp, folder/'seen.json')
-        finally:
-            Path(tmp).unlink(missing_ok=True)
-
-
-def annotate_running(threads):
-    # Require the desktop's active list AND an unfinished turn. Old interrupted
-    # launches can leave an inProgress row in the history indefinitely.
-    home = _home()
-    try:
-        visible = {t['id'] for t in threads}
-        rows = _rows(home/'sqlite/codex.db',
-                     'SELECT thread_id,observed_at_ms FROM active_chat_turns')
-        now = time.time_ns()//1_000_000
-        active = {tid for tid, at in rows if tid in visible and type(at) is int and now-8*3600000 < at <= now+60000}
-        if not active:
-            return
-        turns = _read_turns(home, now-DAY, active)
-        latest = {}
-        for tid, _, status, _, end in turns:
-            latest.setdefault(tid, status == 'inProgress' and end is None)
-        for t in threads:
-            if latest.get(t['id']):
-                t['state'] = 'running'
-    except ERRORS:
-        pass
+            seen = dict(sorted(seen.items(), key=lambda item: item[1])[-10000:])
+        _save(folder/'seen.json', seen)
 
 
 def preferences():

@@ -376,6 +376,55 @@ class Results(unittest.TestCase):
         sql(self.catalog, "INSERT INTO local_thread_catalog VALUES (?,'local',0)", pending)
         self.assertEqual(data, self.board())
 
+    def test_negative_hint_upgrade_preserves_history_and_read_flags(self):
+        self.answers()
+        self.phase(self.a, self.turn, 'completed', -30)
+        self.answer(self.a, self.turn, '预览已导出。封面选蓝色还是白色？')
+        self.hook(self.a, self.turn, 'result', -30, '本轮已有回复，请到原会话查看')
+        with closing(sqlite3.connect(self.history)) as db:
+            bturn = db.execute('SELECT turn_id FROM thread_turns WHERE thread_id=?', (self.b,)).fetchone()[0]
+        self.answer(self.b, bturn, '下一步需要确认草稿。')
+        key = sha256(f'{self.a}/{self.turn}/result'.encode()).hexdigest()
+        peer = sha256(f'{self.b}/{bturn}/result'.encode()).hexdigest()
+        before = {key: [(self.clock-30)*1000, 'checked', '本轮已有回复，请到原会话查看', '', ''],
+                  peer: [(self.clock-220)*1000, 'metadata']}
+        path = self.folder/'published.json'
+        path.write_text(json.dumps(before))
+        path.chmod(0o600)
+        mark_seen([key], [{'id': key}])
+        sql(self.catalog, 'INSERT INTO active_chat_turns VALUES(?,?)', self.a, self.clock*1000)
+        busy = self.board()['automatic']['events']
+        self.assertEqual(busy[0]['summary'], before[key][2])
+        self.assertTrue(busy[0]['read'])
+        self.assertFalse(next(e for e in busy if e['id'] == peer)['next'])
+        sql(self.catalog, 'DELETE FROM active_chat_turns')
+        after = self.board()['automatic']['events']
+        self.assertEqual([(x['id'],x['at'],x['read']) for x in busy],
+                         [(x['id'],x['at'],x['read']) for x in after])
+        self.assertEqual(after[0]['summary'], '预览导出完成')
+        self.assertFalse(after[0]['question'])
+        self.assertEqual(next(e for e in busy if e['id']==peer),next(e for e in after if e['id']==peer))
+        self.restart()
+        with patch('progress._Recovery.lookup', side_effect=AssertionError):
+            self.assertEqual(after, self.board()['automatic']['events'])
+            self.turn = uid()
+            self.start()
+            self.assertEqual(after, self.board()['automatic']['events'])
+
+    def test_unclassified_receipt_stays_pinned_when_filter_cannot_improve_it(self):
+        self.answers()
+        with closing(sqlite3.connect(self.history)) as db:
+            bturn = db.execute('SELECT turn_id FROM thread_turns WHERE thread_id=?', (self.b,)).fetchone()[0]
+        self.answer(self.b, bturn, '无可分类的答复。')
+        self.phase(self.a, self.turn, 'completed', -20)
+        self.answer(self.a, self.turn, '无可分类的答复。')
+        self.hook(self.a, self.turn, 'result', -20, '本轮已有回复，请到原会话查看')
+        result = self.board()
+        self.assertEqual(result['automatic']['events'][0]['origin'], 'hook')
+        self.restart()
+        with patch('progress._Recovery.lookup', side_effect=AssertionError):
+            self.assertEqual(result, self.board())
+
 
 if __name__ == '__main__':
     unittest.main()

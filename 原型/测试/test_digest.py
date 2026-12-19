@@ -65,10 +65,58 @@ class Digest(unittest.TestCase):
     def test_only_fixed_choices_can_be_stated_as_settled(self):
         self.assertEqual(summarize("封面底色已确定为白色。"), ("封面底色已定（白色）", "", ""))
         self.assertEqual(summarize("海报版式已选定为横版。")[0], "海报版式已定（横版）")
-        self.assertEqual(summarize("预览已生成。封面底色已确定为白色。")[0], "预览生成完成")
+        self.assertEqual(summarize("预览已生成。封面底色已确定为白色。")[0], "预览生成完成，封面底色已定（白色）")
         for text in ("封面底色已确定为星云色。", "封面底色已确定为横版。", "封面底色已确定为白色吗？",
                      "假设封面底色已确定为白色。", "秘密项目的封面底色已确定为白色。"):
             self.assertNotIn("已定", summarize(text)[0])
+
+    def test_numbered_choices_and_an_independent_decision(self):
+        self.assertEqual(summarize("两份封面底色已确定，第一份用白色，第二份用蓝色，旧版入口保留。"),
+                         ("封面底色已定（第一份白色、第二份蓝色），决定保留旧版入口", "", ""))
+        self.assertEqual(summarize("海报版式已确认，第一版选横版，第二版用竖版。")[0],
+                         "海报版式已定（第一版横版、第二版竖版）")
+        self.assertEqual(summarize("3 个导出格式已定，第1个选 PNG，第2个用 JPG，第3个采用 PDF。")[0],
+                         "导出格式已定（第一个PNG、第二个JPG、第三个PDF）")
+        settled = "两份封面底色已确定，第一份用白色，第二份用蓝色，旧版入口保留。"
+        self.assertFalse(summarize("封面底色用白色还是蓝色？" + settled)[2])
+        self.assertTrue(summarize("按钮底色用白色还是蓝色？" + settled)[2])
+        self.assertEqual(summarize("封面背景选青色还是白色？封面背景已确定为白色。"),
+                         ("封面背景已定（白色）", "", ""))
+        for prefix in ("暂定，", "或许，", "还需讨论，", "待你确认，", "需要你确认，", "下一步", "例子：", "这是演示，"):
+            with self.subTest(prefix=prefix):
+                self.assertNotRegex(summarize(prefix + settled)[0], "决定|已定")
+
+    def test_no_implicit_or_cross_subject_numbering(self):
+        for text in (
+            "如果两份封面底色已确定，第一份用白色，第二份用蓝色。",
+            "两份封面底色尚未确定，第一份用白色，第二份用蓝色。", "两份底色已定，第一份用白色，第二份用蓝色？",
+            "两份底色已定，第一份用白色，第二页用蓝色。", "两份底色已定，第一份用白色，第一份用蓝色。",
+            "两份底色已定，第一份用白色，第二份用自定义色。", "两份底色已定，第一份用白色，第二份采用横版。",
+            "两份底色已定，标题已改，第一份用白色，第二份用蓝色。", "两份底色已定。第一份用白色，第二份用蓝色。",
+            "两份底色已定，第一份用白色，第二份用蓝色，密码已设置。", "第一份用白色，第二份用蓝色。",
+        ):
+            with self.subTest(text=text):
+                self.assertNotRegex(summarize(text)[0], "白色|蓝色|自定义色|横版")
+
+    def test_explicit_decisions_and_deliverables(self):
+        self.assertEqual(summarize("已确定取消自动更新。安装包已经生成。")[0],
+                         "决定取消自动更新，安装包生成完成")
+        self.assertEqual(summarize("结论：保留旧入口。")[0], "决定保留旧入口")
+        self.assertEqual(summarize("旧版入口决定保留。")[0], "决定保留旧版入口")
+        self.assertEqual(summarize("页面布局已确认用双栏。")[0], "页面布局已定（双栏）")
+        self.assertEqual(summarize("设计稿已确认。")[0], "设计稿已获确认")
+        self.assertEqual(summarize("封面底色已确定为白色，旧入口保留。")[0], "封面底色已定（白色），决定保留旧入口")
+        self.assertEqual(summarize("已选择方案二。")[0], "选定第二种方案")
+        self.assertEqual(summarize("结论：安装包已生成。")[0], "安装包生成完成")
+        self.assertNotIn("张三", summarize("张三的安装包已生成。")[0])
+        self.assertFalse(summarize("需要你决定：是否保留旧入口？旧入口保留。")[2])
+        self.assertTrue(summarize("需要你决定：是否保留旧入口？自动更新取消。")[2])
+        self.assertTrue(summarize("封面底色选青色还是白色？旧版入口保留。")[2])
+        for text in ("是否保留旧入口？", "我建议，旧入口保留。", "并未决定保留旧入口。", "请确认是否保留旧入口。",
+                     "旧入口保留，但还没确认。", "旧入口取消？", "旧入口保留，旧入口取消。", "假设旧入口保留。",
+                     "备用秘密名称已确认。", "私人方案决定取消。", "未发布的安装包已经生成。", "计划生成安装包。"):
+            with self.subTest(text=text):
+                self.assertNotRegex(summarize(text)[0], "决定|已获确认|生成完成")
 
 
 if __name__ == "__main__":

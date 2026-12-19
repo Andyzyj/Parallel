@@ -26,6 +26,7 @@ ERRORS = (ValueError, TypeError, sqlite3.Error, OSError, KeyError, RecursionErro
 TURN_ID = re.compile(r'[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[1-8][a-fA-F0-9]{3}-[89abAB][a-fA-F0-9]{3}-[a-fA-F0-9]{12}')
 KEY = re.compile(r'[0-9a-f]{64}')
 GENERIC = ('本轮已有回复，请到原会话查看', '原会话有新回复')
+HINT_REVISION = 2
 
 
 def _home():
@@ -149,7 +150,16 @@ def _in_flight(home, db, now, tids):
 
 
 def _generic(decision):
-    return decision[1] == 'hook' and decision[2] in GENERIC and not any(decision[3:])
+    return (decision[1] in ('hook', 'checked') and decision[2] in GENERIC
+            and not any(decision[3:5]))
+
+
+def _needs_hint(decision):
+    # A new filter gets one attempt at a previous generic hint, without
+    # republishing the receipt or reconsidering already useful summaries.
+    if decision[1] in ('turn', 'deferred'):
+        return True
+    return (decision[1] == 'metadata' or _generic(decision)) and decision[-1] != HINT_REVISION
 
 
 class _Recovery:
@@ -200,7 +210,9 @@ class _Recovery:
                 return [at, 'empty']
             return self.checked(decision)
         summary, step, question = _digest()(text)
-        if not current or later or (existing and seen):
+        if decision[1] in ('metadata', 'checked'):
+            step = question = ''
+        elif not current or later or (existing and seen):
             question = ''
         if summary in GENERIC and not step and not question:
             return self.checked(decision)
@@ -208,9 +220,9 @@ class _Recovery:
 
     @staticmethod
     def checked(decision):
-        if decision[1] == 'hook':
-            return [decision[0], 'checked', *decision[2:]]
-        return [decision[0], 'metadata']
+        if decision[1] in ('hook', 'checked'):
+            return [decision[0], 'checked', *decision[2:5], HINT_REVISION]
+        return [decision[0], 'metadata', HINT_REVISION]
 
     def lookup(self, tid, turn, ended, existing):
         # Only the identified public final text crosses the SQL boundary.
@@ -275,10 +287,15 @@ def _published(path):
     if not isinstance(data, dict) or len(data) > 10000:
         raise ValueError
     for key, value in data.items():
-        if not (KEY.fullmatch(key) and isinstance(value, list) and len(value) >= 2
-                and type(value[0]) is int and (value[1:] in (['empty'], ['turn'], ['metadata'], ['deferred'])
+        if not (KEY.fullmatch(key) and isinstance(value, list) and len(value) >= 2 and type(value[0]) is int):
+            raise ValueError
+        if value[1] in ('checked', 'metadata') and type(value[-1]) is int:
+            if not 1 <= value[-1] <= HINT_REVISION:
+                raise ValueError
+            value = value[:-1]
+        if not (value[1:] in (['empty'], ['turn'], ['metadata'], ['deferred'])
                 or value[1] in ('hook', 'checked', 'answer') and len(value) == 5
-                and all(isinstance(s, str) and len(s) <= 240 for s in value[2:]))):
+                and all(isinstance(s, str) and len(s) <= 240 for s in value[2:])):
             raise ValueError
     return data
 
@@ -351,7 +368,7 @@ def _publish(threads, turns, summaries, read, folder, start, now, retry):
             decision = [at, 'turn']
         # Older builds assigned a second key to the same metadata-only answer.
         seen = key in read or _event_id(tid, turn, 'turn-result') in read
-        if decision[1] in ('turn', 'deferred') or _generic(decision):
+        if _needs_hint(decision):
             recovery = recovery or _Recovery(folder.parent, now, catalog)
             decision = recovery.recover(tid, turn, ended, decision, key in previous, seen,
                                         not count, summaries.get(key))
@@ -363,7 +380,7 @@ def _publish(threads, turns, summaries, read, folder, start, now, retry):
         if not count:
             catalog[tid]['updatedAt'] = at
         counts[tid] = count + 1
-        summary, step, question = decision[2:] if origin != 'turn' else (GENERIC[1], '', '')
+        summary, step, question = decision[2:5] if origin != 'turn' else (GENERIC[1], '', '')
         events.append(dict(id=key, threadId=tid, kind='result', at=at, summary=summary,
                            next=step, question=question, origin=origin, read=seen, current=count == 0))
     _remember(folder, previous, decisions)

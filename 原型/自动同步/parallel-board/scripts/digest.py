@@ -10,7 +10,11 @@ _PRIVATE = re.compile(
     r"|secret|password|api[ _-]?key|token|bearer|authorization|cookie|ssh-|https?:|www\.|[0-9]{4}",
     re.I,
 )
-_QUOTED = re.compile(r"示例|举例|样例|例如|比如|原文|提示词|用户说|聊天记录|系统提示|example|prompt|transcript", re.I)
+_QUOTED = re.compile(r"示例|举例|样例|例子|例如|比如|原文|提示词|用户说|聊天记录|系统提示|example|prompt|transcript", re.I)
+_UNCERTAIN = re.compile(
+    r"[?？不未没否]|待定|建议|准备|计划|假定|考虑|据称|据说|以为|请|撤回|作废|暂定|或许|"
+    r"还需|仍需|需(?:要)?(?:你|您|用户)|待(?:你|您|用户)?(?:确认|选择|决定|批准)|下一步|接下来|演示"
+)
 _PLATFORMS = ("Windows", "macOS", "Mac", "iPhone", "iOS", "Android", "Linux", "手机端", "移动端", "桌面端", "浏览器", "离线", "本机", "本地")
 _TOPICS = ("文档", "自动同步", "看板", "同步", "钩子", "会话", "登录", "布局", "界面", "导入", "导出", "时间轴", "配置", "安装", "脚本", "原型", "视频", "动画")
 _WORK_TOPIC = re.compile(
@@ -29,7 +33,7 @@ _RESOLVED = re.compile(
     r"|^(?:(?:这个|该)?问题)?已经?(?:解决|处理)$"
     r"|(?:确认|决定)[:：](?:暂时?)?(?:无|没有|无须)(?:待处理事项|待决事项|待确认事项|待办)?$"
 )
-_PREFIX = r"^(?:本轮|本次|这轮)?(?:进展|结果|摘要|测试结果)?[:：]?"
+_PREFIX = r"^(?:本轮|本次|这轮)?(?:进展|结果|摘要|测试结果|结论)?[:：]?"
 _COUNT = re.compile(
     _PREFIX + r"(?:已?通过了?([1-9][0-9]{0,2})[项个](?:测试|检查|用例)"
     r"|([1-9][0-9]{0,2})[项个](?:测试|检查|用例)(?:已)?(?:全部|均)?通过"
@@ -38,10 +42,9 @@ _COUNT = re.compile(
 _CHECK = r"(构建|编译|复测|测试|检查|验证|验收)"
 _SCOPE = re.compile("|".join(_PLATFORMS + _TOPICS) + r"|实机|真机|全部|所有|回归|单元|集成|冒烟|自动化|手动|已确认|端到端|版", re.I)
 _CHANGE = re.compile(r"^(本轮|本次|我)?(已经|已)?(修复|调整|更新|接入|完成|实现|新增|优化|解决|改进|生成|导出|安装)(了)?")
-_DELIVERY = re.compile(
-    r"[一-鿿a-z0-9]{0,12}?(预览页|预览图|预览|封面|海报|图片|视频|动画|文档|报告|图标|页面)"
-    r"已经?(导出|生成|更新)(?:成功|完毕)?"
-)
+_ARTIFACT = r"(预览页|预览图|预览|封面|海报|图片|视频|动画|文档|报告|图标|页面|设计稿|原型|安装包|压缩包|源文件|应用)"
+_DELIVERY = re.compile(r"[一-鿿a-z0-9]{0,12}?" + _ARTIFACT + r"已经?(导出|生成|更新|打包|交付)(?:成功|完毕)?")
+_CONFIRMED = re.compile(_ARTIFACT + r"已经?确认")
 _FIELD = (
     r"(?:(封面|页面|海报|按钮|图标|标题|正文|图片|视频|导出)的?)?"
     r"(底色|背景色?|主色|颜色|配色|版式|布局|格式)"
@@ -49,7 +52,16 @@ _FIELD = (
 _CHOICE = re.compile(
     _FIELD + r"?(?:你|您)?(?:想|要)?(?:选用|选择|采用|用|选|是)?([一-鿿a-z]{2,5})还是(?:选|用)?([一-鿿a-z]{2,5})[？?]"
 )
-_SETTLED = re.compile(_FIELD + r"已经?(?:确定|选定|定|改)为([一-鿿a-z]{2,5})")
+_SETTLED = re.compile(_FIELD + r"已经?(?:确定|确认|选定|决定|定|改|选择|采用)(?:为|用)?([一-鿿a-z]{2,5})")
+_SERIES = re.compile(r"(?:([两二三23])([份个款张版项套组]))?" + _FIELD + r"已经?(?:确定|确认|选定|定)")
+_NUMBERED = re.compile(r"第([一二三123])([份个款张版项套组])(?:采用|选择|选用|用|选|为)([一-鿿a-z]{2,5})")
+_SETTING = r"(旧版入口|旧入口|新版入口|原入口|自动同步|自动更新|自动备份|兼容模式|离线模式|深色模式)"
+_ACTION = r"(保留|取消|启用|停用|开启|关闭|移除)"
+_DECIDED = r"(?:已经?(?:决定|确认|确定|选择|选定)?|决定|确定|(?:决定|结论|确认)[:：])"
+_SETTING_FIRST = re.compile(_SETTING + _DECIDED + "?" + _ACTION)
+_ACTION_FIRST = re.compile(_DECIDED + _ACTION + _SETTING)
+_PLAN = re.compile(r"(?:已经?(?:选择|采用|选定|选)|决定采用|选择了)(?:方案([一二三123])|第([一二三123])(?:种|个|套)?方案)")
+_BINARY_QUESTIONS = {"旧版入口": "旧版入口要保留吗？", "旧入口": "旧入口要保留吗？", "自动同步": "要开启自动同步吗？"}
 _COLORS = tuple(c + "色" for c in "红橙黄绿青蓝紫黑白灰粉金银棕深浅")
 _LAYOUTS = ("横版", "竖版", "横向", "纵向", "单栏", "双栏")
 _FORMATS = ("PNG", "JPG", "JPEG", "SVG", "PDF", "WEBP", "GIF")
@@ -78,14 +90,16 @@ def _clauses(text):
             heading = row.rstrip(":：") + "："
             continue
         for sentence in re.split(r"[。.!！;；]|(?<=[?？])", row):
-            if re.search(r"如果|如需|假设|假如|若|只有|仅当|预计|预期|可能|目标|计划是|旧问题是", sentence):
+            if re.search(r"如果|如需|假设|假如|若|只有|仅当|预计|预期|可能|目标|计划是|旧问题是|^(?:我)?建议[，,：:]", sentence):
                 heading = ""
                 continue
             if "还是" in sentence and _RESOLVED.match(sentence):
                 sentence = re.split(r"[，,]", sentence, maxsplit=1)[0]
-            for part in re.split(r"[，,]", sentence):
+            parts = re.split(r"[，,]", sentence)
+            uncertain = heading or _UNCERTAIN.search(sentence)
+            for i, part in enumerate(parts):
                 if part:
-                    yield heading + part
+                    yield heading + part, None if uncertain else _decision(parts, i)
                     heading = ""
 
 
@@ -103,11 +117,11 @@ def _question(part):
     if part.endswith(("已解决", "已处理", "已经解决", "已经处理")):
         return ""
     if part.endswith("是否保留旧版入口"):
-        return "旧版入口要保留吗？"
+        return _BINARY_QUESTIONS["旧版入口"]
     if part.endswith("是否保留旧入口"):
-        return "旧入口要保留吗？"
+        return _BINARY_QUESTIONS["旧入口"]
     if part.endswith("是否启用自动同步"):
-        return "要开启自动同步吗？"
+        return _BINARY_QUESTIONS["自动同步"]
     if part.endswith("是否继续"):
         return "是否继续下一步？"
     if "选择" in part or "还是" in part or "choose" in part:
@@ -121,6 +135,51 @@ def _options(field):
     if field == "格式":
         return _FORMATS
     return _LAYOUTS if field in ("版式", "布局") else _COLORS
+
+
+def _decision(parts, i):
+    part = parts[i]
+    match = _SETTING_FIRST.fullmatch(part)
+    if match:
+        subject, action = match.groups()
+        return subject, "决定" + action + subject
+    match = _ACTION_FIRST.fullmatch(part)
+    if match:
+        action, subject = match.groups()
+        return subject, "决定" + action + subject
+    confirmed = _CONFIRMED.fullmatch(part)
+    if confirmed:
+        return confirmed[1], confirmed[1] + "已获确认"
+    plan = _PLAN.fullmatch(part)
+    if plan:
+        ordinal = (plan[1] or plan[2]).translate(str.maketrans("123", "一二三"))
+        return "方案", "选定第" + ordinal + "种方案"
+    single = _SETTLED.fullmatch(part)
+    if single and single[3].upper() in _options(single[2]):
+        subject = (single[1] or "") + single[2]
+        return subject, subject + "已定（" + single[3].upper() + "）"
+    head = _SERIES.fullmatch(part)
+    if not head:
+        return
+    # Only bind consecutive, in-order options to their heading in this sentence.
+    count, unit, item, field = head.groups()
+    values = []
+    for clause in parts[i + 1:i + 5]:
+        if not clause.startswith("第"):
+            break
+        option = _NUMBERED.fullmatch(clause)
+        if not option or len(values) == 3:
+            return
+        n = len(values)
+        ordinal = "一二三"[n]
+        unit = unit or option[2]
+        value = option[3].upper()
+        if option[1] not in (ordinal, str(n + 1)) or unit != option[2] or value not in _options(field):
+            return
+        values.append("第" + ordinal + unit + value)
+    if len(values) >= 2 and (not count or count in ("两二2" if len(values) == 2 else "三3")):
+        subject = (item or "") + field
+        return subject, subject + "已定（" + "、".join(values) + "）"
 
 
 def _choice(part):
@@ -205,13 +264,6 @@ def _result(part):
     return ""
 
 
-def _settled(part):
-    match = _SETTLED.fullmatch(part)
-    if match and match[3].upper() in _options(match[2]):
-        return (match[1] or "") + match[2] + "已定（" + match[3].upper() + "）"
-    return ""
-
-
 def _add_topics(topics, part):
     if len(topics) >= 2 or re.search(r"[?？不未没否]|建议|计划|准备|无需|取消|失败|据称|以为|等待|无法|请确认", part):
         return
@@ -226,14 +278,24 @@ def summarize(text) -> tuple[str, str, str]:
     """Return summary, next step, and an explicit user decision if present."""
     if not isinstance(text, str) or len(text) > 32768 or not text.strip():
         return _DEFAULT, "", ""
-    results = []
+    results = {}
     topics = []
-    todo = question = settled = ""
+    todo = question = ""
     choice = None
-    for part in islice(_clauses(text), 160):
+    for part, decision in islice(_clauses(text), 160):
         step = _NEXT.match(part)
         request = step[1] if step else part
-        if _answered(request, choice):
+        if decision:
+            subject, hint = decision
+            if subject in results and results[subject] != hint:
+                results[subject] = ""
+            elif len(results) < 3:
+                results[subject] = hint
+            if (question == _BINARY_QUESTIONS.get(subject)
+                    or (choice and subject == choice[0] + choice[1] and any(c in hint for c in choice[2:]))):
+                question = ""
+                choice = None
+        elif _answered(request, choice):
             question = ""
             choice = None
         elif not question and not step and (choice := _choice(request)):
@@ -245,18 +307,18 @@ def summarize(text) -> tuple[str, str, str]:
             todo = todo or _next_step(request)
         elif len(results) < 3:
             result = _result(part)
-            if result and result not in results:
-                results.append(result)
-            elif not results and not settled:
-                settled = _settled(part)
-                if not settled:
-                    _add_topics(topics, part)
+            if result:
+                results[result] = result
+            elif not results:
+                _add_topics(topics, part)
     # Never forward free text, even when a reply looks like a safe short status.
-    summary = "，".join(results) or settled or ("回复涉及" + "、".join(topics) if topics else _DEFAULT)
+    summary = "，".join(filter(None, results.values())) or ("回复涉及" + "、".join(topics) if topics else _DEFAULT)
     original = text.strip().rstrip("。！？.!?").replace(" ", "")
     if summary.replace(" ", "") == original:
         if _COUNT.fullmatch(original):
             summary = "通过了 " + summary[:-2]
+        elif summary.startswith("决定"):
+            summary = "选定方案为" + summary[2:]
         elif len(results) == 1 and summary.endswith("已通过"):
             summary = "通过了" + summary[:-3]
         else:

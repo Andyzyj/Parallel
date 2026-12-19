@@ -261,7 +261,7 @@ textarea.field{resize:vertical;min-height:105px;max-height:32vh}
  #searchOpen{display:inline-flex}
  .top .search{display:none}
  .searching .top .search{display:flex;flex:1}
- .searching .top>:not(.search):not(#searchOpen){display:none}
+ .searching .top>:not(.search):not(#searchOpen):not(.edition){display:none}
  .top{gap:6px}
  .tools .linkbtn span{display:none}
  .tools .linkbtn{gap:0}
@@ -584,6 +584,25 @@ body{background:var(--canvas)}
 }
 @media(max-width:750px){.real .focusGrid{grid-template-columns:minmax(0,1fr)}}
 .realMore .end{display:inline-flex;align-items:center;gap:5px}
+.edition{flex:none;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--quiet);white-space:nowrap}
+.brand .edition{margin:5px 0 0 -3px}
+.top .edition{display:none}
+@media(max-width:1180px){
+ .brand{padding-right:10px}
+ .top .edition{display:inline;margin-right:6px}
+ .top .edition:before{content:'Parallel '}
+ .showNav .top .edition{visibility:hidden}
+}
+@media(max-width:470px){
+ .top .edition:before{content:none}
+ #heading .tag{display:none}
+}
+@media(max-width:350px){
+ .real .top .primary{width:33px;padding:0}
+ .real .top .primary span{display:none}
+ .top .split .btn{font-size:0;gap:0}
+ .top .split .btn .i{display:block}
+}
 </style>
 </head>
 <body>
@@ -596,6 +615,7 @@ body{background:var(--canvas)}
       <path d="M6 22 13 9h5L11 22zM12 27 22 9h5L17 27z" fill="white"/><path d="m21 27 7-13 3 4-5 9z" fill="#c3bdff"/>
     </svg>
     <span class="wordmark">Parallel</span>
+    <small class="edition"></small>
     <button id="navClose" class="iconbtn end" data-do="hideNav" aria-label="收起导航" data-i="x"></button>
   </div>
   <nav id="nav" aria-label="工作区"></nav>
@@ -629,6 +649,7 @@ body{background:var(--canvas)}
     <div class="top row">
       <button class="iconbtn" id="navOpen" data-do="showNav" data-i="menu" aria-label="展开导航"></button>
       <div id="heading"></div>
+      <small class="edition"></small>
       <label class="search">
         <span data-i="search"></span>
         <input type="text" aria-label="搜索任务、项目或会话" id="search" placeholder="搜索任务、会话…" autocomplete="off">
@@ -670,6 +691,12 @@ const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const esc = value => String(value??'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
 const live = location.protocol==='http:' && location.hostname==='127.0.0.1';
+let edition = live ? '网页版' : '离线版';
+if(live&&typeof window.parallelVersion==='string')edition=window.parallelVersion?'v'+window.parallelVersion:'桌面版';
+for(const label of $$('.edition')){
+ label.textContent=edition;
+ label.title='Parallel '+edition;
+}
 const paths={
  grid:'M4 3h5q1 0 1 1v5q0 1-1 1H4q-1 0-1-1V4q0-1 1-1zm11 0h5q1 0 1 1v5q0 1-1 1h-5q-1 0-1-1V4q0-1 1-1zM4 14h5q1 0 1 1v5q0 1-1 1H4q-1 0-1-1v-5q0-1 1-1zm11 0h5q1 0 1 1v5q0 1-1 1h-5q-1 0-1-1v-5q0-1 1-1z',
  board:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2zM9 4v16m6-16v16',
@@ -924,12 +951,13 @@ async function syncLocal(manual=false){
    if(scope.startsWith('p:')&&!local.byProject.has(scope.slice(2)))scope='all';
    render();
    if(dialog==='realDetail'){
-    if(!local.byId.has(detail)){closeModal();toast('这条会话已移出当前列表')}
-    else if(local.byId.get(detail).updatedAt!==pendingVersion||linked(local.byId.get(detail))?.head?.eventId!==local.openedReport){
+    const current=local.byId.get(detail);
+    if(!current){closeModal();toast('这条会话已移出当前列表')}
+    else if(current.updatedAt!==pendingVersion||linked(current)?.head?.eventId!==local.openedReport){
       if($('#note')?.matches(':focus')||$('#note')?.value!==(local.marks.get(detail)||'')||modal.querySelector('details[open]')){
        error('这条会话有新变化，重新打开详情可查看。');
       }else realDetail(detail);
-    }
+    }else if(!hasChange(current))modal.querySelector('[data-do=seen]')?.remove();
    }
   }
   local.disconnected=false;
@@ -1125,7 +1153,7 @@ async function liveAction(act,k){
      await requestLocal('open',{id:k});
      if(reportId&&!await markReports([reportId]))return;
      storeReports();cacheTab();render();toast('已向系统请求打开这条 Codex 会话');
-     if(dialog==='realDetail'&&local.byId.get(k)?.updatedAt===version)$('[data-do=seen]')?.remove();
+     if(dialog==='realDetail'&&detail===k&&local.openedReport===reportId&&local.byId.get(k)?.updatedAt===version)modal.querySelector('[data-do=seen]')?.remove();
    }catch(err){error(err.message)}
    finally{local.opening=false}
  }

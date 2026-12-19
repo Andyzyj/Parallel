@@ -83,6 +83,11 @@ private final class LocalService {
 
 @MainActor
 final class Parallel: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate {
+    private let runningVersion: String = {
+        guard let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
+              version.wholeMatch(of: /[0-9]+(?:\.[0-9]+){0,2}/) != nil else { return "" }
+        return version
+    }()
     private let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1312, height: 822),
                                   styleMask: [.titled, .closable, .resizable, .miniaturizable],
                                   backing: .buffered, defer: true)
@@ -152,7 +157,7 @@ final class Parallel: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
     @objc private func start() {
         guard let folder = Bundle.main.resourceURL,
               ["任务看板.html", "本机联动/server.py", "本机联动/codex_meta.py", "本机联动/progress.py",
-               "自动同步/parallel-board/scripts/digest.py"]
+               "本机联动/desktop_seen.py", "自动同步/parallel-board/scripts/digest.py"]
                 .allSatisfy({ FileManager.default.isReadableFile(atPath: folder.appendingPathComponent($0).path) }) else {
             return failure("应用资源不完整", "请重新构建或复制完整的 Parallel.app。")
         }
@@ -241,6 +246,9 @@ final class Parallel: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
+        config.userContentController.addUserScript(WKUserScript(
+            source: "window.parallelVersion = '\(runningVersion)';",
+            injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let view = WKWebView(frame: .zero, configuration: config)
         view.underPageBackgroundColor = .windowBackgroundColor
         view.allowsLinkPreview = false
@@ -259,7 +267,7 @@ final class Parallel: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
         reportedOcclusion = nil
         reportVisibility()
         if ProcessInfo.processInfo.arguments.contains("--check-launch") {
-            // 检查实际渲染结果，诊断只输出固定状态，不包含项目、会话或连接地址。
+            // 诊断只输出运行版本和渲染状态，不包含项目、会话或连接地址。
             let test = """
             const ready = () => document.querySelector('#sync .connection.live');
             if (!ready() && document.querySelector('#warning')?.hidden) {
@@ -272,12 +280,21 @@ final class Parallel: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
                 observer.observe(document.body,{childList:true,subtree:true,attributes:true});
               });
             }
-            return Boolean(ready() && document.querySelector('#surface [data-project] .realOpen'));
+            const badge = [...document.querySelectorAll('.edition')].find(el => {
+              const r = el.getBoundingClientRect();
+              return r.width && r.height && r.left >= 0 && r.right <= innerWidth &&
+                r.top >= 0 && r.bottom <= innerHeight && getComputedStyle(el).visibility === 'visible';
+            });
+            if (!version || badge?.innerText !== 'v' + version) return 'version';
+            return ready() && document.querySelector('#surface [data-project] .realOpen') ? 'ready' : 'empty';
             """
-            webView.callAsyncJavaScript(test, arguments: [:], in: nil, in: .page) { result in
+            webView.callAsyncJavaScript(test, arguments: ["version": runningVersion], in: nil, in: .page) { [runningVersion] result in
                 let log = Logger(subsystem: "local.parallel.codexboard", category: "launch")
-                if case .success(let ready) = result, ready as? Bool == true {
+                if case .success(let state) = result, state as? String == "ready" {
+                    log.notice("Displayed app version \(runningVersion, privacy: .public)")
                     log.notice("Board content ready")
+                } else if case .success(let state) = result, state as? String == "version" {
+                    log.notice("Missing or incorrect app version")
                 } else {
                     log.notice("No project cards rendered")
                 }

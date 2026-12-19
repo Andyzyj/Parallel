@@ -15,6 +15,7 @@ import tempfile
 import time
 
 from codex_meta import _rows, _valid_id, snapshot
+from desktop_seen import covered_turns
 
 DAY = 86_400_000
 # Host completion times are whole seconds. Give the asynchronous Stop hook
@@ -26,7 +27,7 @@ ERRORS = (ValueError, TypeError, sqlite3.Error, OSError, KeyError, RecursionErro
 TURN_ID = re.compile(r'[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[1-8][a-fA-F0-9]{3}-[89abAB][a-fA-F0-9]{3}-[a-fA-F0-9]{12}')
 KEY = re.compile(r'[0-9a-f]{64}')
 GENERIC = ('本轮已有回复，请到原会话查看', '原会话有新回复')
-HINT_REVISION = 2
+HINT_REVISION = 3
 
 
 def _home():
@@ -154,12 +155,17 @@ def _generic(decision):
             and not any(decision[3:5]))
 
 
+def _weak(decision):
+    return (decision[1] in ('hook', 'answer', 'checked')
+            and (decision[2] in GENERIC or decision[2].startswith('回复涉及')))
+
+
 def _needs_hint(decision):
     # A new filter gets one attempt at a previous generic hint, without
     # republishing the receipt or reconsidering already useful summaries.
     if decision[1] in ('turn', 'deferred'):
         return True
-    return (decision[1] == 'metadata' or _generic(decision)) and decision[-1] != HINT_REVISION
+    return (decision[1] == 'metadata' or _weak(decision)) and decision[-1] != HINT_REVISION
 
 
 class _Recovery:
@@ -198,7 +204,15 @@ class _Recovery:
         if len(rows) != 1:
             raise ValueError
         later, found, text = rows[0]
-        if not found or (existing and later == 'inProgress'):
+        if existing and later == 'inProgress':
+            return decision
+        if not found:
+            if not existing:
+                # History may commit the final item in a later transaction.
+                # Do not publish this new result until the item actually exists.
+                return None
+            if existing and self.now - at > 60_000:
+                return self.checked(decision)
             return decision
         if text:
             try:
@@ -210,16 +224,23 @@ class _Recovery:
                 return [at, 'empty']
             return self.checked(decision)
         summary, step, question = _digest()(text)
-        if decision[1] in ('metadata', 'checked'):
+        if decision[1] in ('metadata', 'checked') or existing and _weak(decision):
+            if summary in GENERIC or summary.startswith('回复涉及'):
+                return self.checked(decision)
             step = question = ''
+            if len(decision) >= 5:
+                step, question = decision[3:5]
         elif not current or later or (existing and seen):
             question = ''
         if summary in GENERIC and not step and not question:
             return self.checked(decision)
-        return [at, 'answer', summary, step, question]
+        hint = [at, 'answer', summary, step, question]
+        return self.checked(hint) if _weak(hint) else hint
 
     @staticmethod
     def checked(decision):
+        if decision[1] in ('hook', 'answer') and not _generic(decision):
+            return [*decision[:5], HINT_REVISION]
         if decision[1] in ('hook', 'checked'):
             return [decision[0], 'checked', *decision[2:5], HINT_REVISION]
         return [decision[0], 'metadata', HINT_REVISION]
@@ -289,7 +310,7 @@ def _published(path):
     for key, value in data.items():
         if not (KEY.fullmatch(key) and isinstance(value, list) and len(value) >= 2 and type(value[0]) is int):
             raise ValueError
-        if value[1] in ('checked', 'metadata') and type(value[-1]) is int:
+        if value[1] in ('checked', 'metadata', 'hook', 'answer') and type(value[-1]) is int:
             if not 1 <= value[-1] <= HINT_REVISION:
                 raise ValueError
             value = value[:-1]
@@ -341,6 +362,7 @@ def _publish(threads, turns, summaries, read, folder, start, now, retry):
     previous = _published(folder/'published.json')
     decisions, counts, events = {}, {}, []
     recovery = None
+    unread = {}
     for tid, turn, ended in turns:
         if (tid not in catalog or not isinstance(turn, str) or not TURN_ID.fullmatch(turn)
                 or type(ended) is not int or not 0 < ended * 1000 <= now + 60000):
@@ -368,10 +390,16 @@ def _publish(threads, turns, summaries, read, folder, start, now, retry):
             decision = [at, 'turn']
         # Older builds assigned a second key to the same metadata-only answer.
         seen = key in read or _event_id(tid, turn, 'turn-result') in read
-        if _needs_hint(decision):
+        if key not in previous and _weak(decision) and not _generic(decision):
+            # Preserve a live Stop's decision and next step. Revisit only
+            # older cached topics on an explicit filter upgrade.
+            decision = _Recovery.checked(decision)
+        elif _needs_hint(decision):
             recovery = recovery or _Recovery(folder.parent, now, catalog)
             decision = recovery.recover(tid, turn, ended, decision, key in previous, seen,
                                         not count, summaries.get(key))
+            if decision is None:
+                continue
         decisions[key] = decision
         at, origin = decision[:2]
         origin = {'metadata': 'turn', 'checked': 'hook', 'deferred': 'turn'}.get(origin, origin)
@@ -383,7 +411,17 @@ def _publish(threads, turns, summaries, read, folder, start, now, retry):
         summary, step, question = decision[2:5] if origin != 'turn' else (GENERIC[1], '', '')
         events.append(dict(id=key, threadId=tid, kind='result', at=at, summary=summary,
                            next=step, question=question, origin=origin, read=seen, current=count == 0))
+        if not seen:
+            unread[tid, turn] = (ended, events[-1])
     _remember(folder, previous, decisions)
+    if unread:
+        covered = covered_turns(folder.parent, _history_db(folder.parent),
+                                [(t, u, v[0]) for (t, u), v in unread.items()])
+        if covered:
+            matched = [unread[key][1] for key in covered]
+            _persist_seen(folder, [e['id'] for e in matched])
+            for event in matched:
+                event['read'] = True
     events.sort(key=lambda e: (e['current'], e['at']), reverse=True)
     return events
 
@@ -482,14 +520,18 @@ def mark_seen(ids, events):
     if (not isinstance(ids, list) or not 1 <= len(ids) <= 12
             or not all(isinstance(k, str) and k in allowed for k in ids)):
         raise ValueError
-    folder = _home()/'parallel-board'
+    _persist_seen(_home()/'parallel-board', ids)
+
+
+def _persist_seen(folder, ids):
     _safe(folder, True)
     with os.fdopen(os.open(folder/'seen.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600), 'r+b') as lock:
         _safe(folder/'seen.lock')
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         now = time.time_ns()//1_000_000
         seen = {k: ts for k, ts in _seen(folder).items() if ts > now-90*DAY}
-        seen.update(dict.fromkeys(ids, now))
+        for key in ids:
+            seen.setdefault(key, now)
         if len(seen) > 10000:
             seen = dict(sorted(seen.items(), key=lambda item: item[1])[-10000:])
         _save(folder/'seen.json', seen)

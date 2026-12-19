@@ -39,13 +39,21 @@ class Digest(unittest.TestCase):
             "若预览已生成，页面布局用横版还是竖版？", "请确认预览已导出。", "误以为报告已生成。",
             "假如预览已生成，封面底色选黑色还是白色？", "据称预览已导出。", "旧问题是，封面底色选黑色还是白色？",
             "无需你决定，封面底色选黑色还是白色？", "比如预览已生成。封面底色选黑色还是白色？",
-            "预览导出失败。", "预览尚未生成。", "预览已导出吗？", "封面底色选黑色还是白色。",
+            "预览已导出吗？", "封面底色选黑色还是白色。",
             "示例：预览已导出。封面底色选黑色还是白色？", "密码：预览已导出。封面底色选黑色还是白色？",
             "```\n预览已导出。封面底色选黑色还是白色？\n```", "封面底色选白色还是白色？",
             "封面底色选星空还是白色？", "封面底色选红色还是PDF？", "联络人选甲方还是乙方？",
         ):
             with self.subTest(text=text):
                 self.assertEqual(summarize(text), unknown)
+
+    def test_explicit_negative_results_only(self):
+        for reply, terms in (("预览导出失败。", ("预览", "导出", "失败")), ("预览尚未生成。", ("预览", "没", "生成"))):
+            summary, step, question = summarize(reply)
+            for term in terms:
+                self.assertIn(term, summary)
+            self.assertNotRegex(summary, "完成|已生成|已导出|成功")
+            self.assertFalse(step or question)
 
     def test_legacy_result_and_decision(self):
         self.assertEqual(summarize("3 项检查全部通过。下一步在 Mac 上复测。需要你决定：是否保留旧版入口？"),

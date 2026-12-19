@@ -1,0 +1,23 @@
+// State 0 is empty. Start=1, approval=2, result=3 and interrupt=4.
+// Relation 0 is a new turn, 1 the same turn, 2 an older turn, 3 a replay.
+fn phase(state: u8) -> u8 {
+    if state == 4 { 3 } else { state }
+}
+
+fn permits(last: u8, event: u8, relation: u8) -> bool {
+    if relation == 0 { return true; }
+    if relation == 1 && last != 0 { return phase(event) > phase(last); }
+    false
+}
+
+#[unconfined]
+fn main() {
+    for relation in 0u8..4 {
+        for last in 0u8..5 {
+            for event in 1u8..5 {
+                if permits(last, event, relation) { print!("1"); } else { print!("0"); }
+            }
+        }
+    }
+    println!("");
+}

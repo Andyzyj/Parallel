@@ -28,7 +28,7 @@ flags=(-swift-version 6 -target "$(/usr/bin/uname -m)-apple-macos13.0" -module-c
 /bin/cp -X Info.plist "$app/Contents/Info.plist"
 /bin/cp -X ../任务看板.html "$app/Contents/Resources/"
 /bin/mkdir "$app/Contents/Resources/本机联动"
-/bin/cp -X ../本机联动/{server,codex_meta,desktop_seen,progress}.py "$app/Contents/Resources/本机联动/"
+/bin/cp -X ../本机联动/{server,codex_meta,desktop_seen,progress,work,appserver,numbering,number_service,remote,remote_names,remote_signals}.py "$app/Contents/Resources/本机联动/"
 /bin/mkdir -p "$app/Contents/Resources/自动同步/parallel-board/scripts"
 /bin/cp -X ../自动同步/parallel-board/scripts/digest.py "$app/Contents/Resources/自动同步/parallel-board/scripts/"
 /usr/bin/plutil -lint "$app/Contents/Info.plist"

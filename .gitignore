@@ -30,5 +30,6 @@ hooks-before-*.json
 **/parallel-board/seen.json
 **/parallel-board/published.json
 **/parallel-board/preferences.json
+**/parallel-board/work.json
 **/parallel-board/*.lock
 **/parallel-board/backlog/

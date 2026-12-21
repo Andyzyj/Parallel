@@ -2,11 +2,13 @@
 
 from collections import Counter
 from contextlib import closing
+from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
 import re
 import sqlite3
+from typing import Optional
 from uuid import UUID
 
 
@@ -126,16 +128,51 @@ def _catalog(path, extra):
         return _rows(path, base)
 
 
-def _threads(home, data, names, extra=()):
-    catalog = _catalog(home / "sqlite" / "codex.db", {tid for tid in extra if _valid_id(tid)})
+@dataclass(frozen=True)
+class NumberThread:
+    id: str
+    project_id: str
+    created_ms: int
+    name: Optional[str]
+
+
+def _number_catalog(path, ids):
+    # Display can bridge a delayed scan. Renaming requires one confirmed local record.
+    selected = None if ids is None else json.dumps(list(ids))
+    return _rows(path, """
+        SELECT thread_id, 0 FROM local_thread_catalog
+        WHERE (? IS NULL OR thread_id IN (SELECT value FROM json_each(?)))
+          AND thread_id NOT IN (
+            SELECT thread_id FROM local_thread_catalog_scan_entries
+            WHERE thread_id IS NOT NULL AND (host_id IS NOT 'local' OR removed IS NOT 0)
+          )
+        GROUP BY thread_id
+        HAVING COUNT(*)=1 AND SUM(host_id='local' AND missing_candidate=0)=1
+    """, (selected, selected))
+
+
+def _creation_time(state):
+    columns = {row[1] for row in _rows(state, "PRAGMA table_info(threads)")}
+    ms = "t.created_at_ms" if "created_at_ms" in columns else "NULL"
+    sec = "t.created_at" if "created_at" in columns else "NULL"
+    if ms == sec == "NULL":
+        raise ValueError("Missing thread creation time")
+    return f"""CASE WHEN typeof({ms})='integer' AND {ms}>0 THEN {ms}
+        WHEN ({ms} IS NULL OR {ms}=0) AND typeof({sec})='integer'
+             AND {sec} BETWEEN 1 AND 9223372036854775 THEN {sec}*1000 END"""
+
+
+def _members(home, data, names, catalog, *, numbering=False, prefixes=False):
     hosts = data["thread-project-membership-host-ids"]
     visible = json.dumps({tid: pending for tid, pending in catalog
                           if _valid_id(tid) and hosts.get(tid, "local") == "local"})
     states = [p for p in home.glob("state_*.sqlite") if re.fullmatch(r"state_[0-9]+\.sqlite", p.name)]
     state = max(states, key=lambda p: int(p.stem[6:]))
     # Only name is an explicit title. The title column may contain a user prompt.
-    query = """
-        SELECT t.id, t.name, t.project_id, c.value
+    created = _creation_time(state) if numbering else "NULL"
+    title = "substr(t.name,1,10)" if prefixes else "t.name"
+    query = f"""
+        SELECT t.id, {title}, t.project_id, c.value, {created}
         FROM json_each(?) c JOIN threads t ON t.id = c.key
         WHERE archived = 0 AND archived_at IS NULL
           AND attached_thread_parent_id IS NULL
@@ -144,6 +181,10 @@ def _threads(home, data, names, extra=()):
                ('user', 'agent_created_thread', 'voice_chat', 'cloud_threads.create'))
           AND NOT EXISTS (SELECT 1 FROM thread_spawn_edges WHERE child_thread_id = t.id)
     """
+    if numbering:
+        query += " AND thread_source IS NOT 'cloud_threads.create'"
+    if prefixes:
+        query += " AND t.name GLOB '[0-9][0-9]*'"
     try:
         rows = _rows(state, query + """
             AND agent_role IS NULL
@@ -151,19 +192,15 @@ def _threads(home, data, names, extra=()):
             ORDER BY t.id
         """, (visible,))
     except sqlite3.OperationalError as exc:
-        if 'no such column: agent_role' not in str(exc):
+        if numbering or 'no such column: agent_role' not in str(exc):
             raise
         rows = _rows(state, query + " AND c.value = 0 ORDER BY t.id", (visible,))
     unassigned = set(data["projectless-thread-ids"])
     assignments = data["thread-project-assignments"]
     needs_map = any(pid and pid not in names and tid not in assignments and tid not in unassigned
-                    for tid, _, pid, _ in rows)
+                    for tid, _, pid, _, _ in rows)
     mapping = _project_map(state, data["local-projects"]) if needs_map else {}
-    result = []
-    for tid, title, pid, pending in rows:
-        title = title.strip() if isinstance(title, str) else ""
-        if pending and not title:
-            continue
+    for tid, title, pid, pending, created in rows:
         # Desktop membership follows stable IDs, even for renamed projects,
         # worktrees and threads whose working directory is outside the project.
         if tid in assignments:
@@ -175,6 +212,32 @@ def _threads(home, data, names, extra=()):
             if pending:
                 continue
             pid = _UNASSIGNED
+        yield tid, title, pid, pending, created
+
+
+def scan_number_threads(home, pid, *, since_ms=0, ids=None, prefixes=False):
+    data = _settings(home)
+    projects = data["local-projects"]
+    if not _valid_id(pid) or pid not in projects:
+        raise ValueError("Unknown project")
+    catalog = _number_catalog(home / "sqlite" / "codex.db", ids)
+    result = []
+    for tid, title, project, _, created in _members(
+            home, data, projects, catalog, numbering=True, prefixes=prefixes):
+        if project == pid and created and created >= since_ms:
+            if title is not None and not isinstance(title, str):
+                raise ValueError("Invalid thread name")
+            result.append(NumberThread(tid, pid, created, title or None))
+    return sorted(result, key=lambda t: (t.created_ms, t.id))
+
+
+def _threads(home, data, names, extra=()):
+    catalog = _catalog(home / "sqlite" / "codex.db", {tid for tid in extra if _valid_id(tid)})
+    result = []
+    for tid, title, pid, pending, _ in _members(home, data, names, catalog):
+        title = title.strip() if isinstance(title, str) else ""
+        if pending and not title:
+            continue
         result.append({
             "id": tid, "projectId": pid,
             "title": title or "未命名会话",

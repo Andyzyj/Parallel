@@ -157,7 +157,9 @@ final class Parallel: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
     @objc private func start() {
         guard let folder = Bundle.main.resourceURL,
               ["任务看板.html", "本机联动/server.py", "本机联动/codex_meta.py", "本机联动/progress.py",
-               "本机联动/desktop_seen.py", "自动同步/parallel-board/scripts/digest.py"]
+               "本机联动/desktop_seen.py", "本机联动/work.py", "本机联动/appserver.py",
+               "本机联动/remote.py", "本机联动/remote_names.py", "本机联动/remote_signals.py",
+               "本机联动/numbering.py", "本机联动/number_service.py", "自动同步/parallel-board/scripts/digest.py"]
                 .allSatisfy({ FileManager.default.isReadableFile(atPath: folder.appendingPathComponent($0).path) }) else {
             return failure("应用资源不完整", "请重新构建或复制完整的 Parallel.app。")
         }
@@ -286,7 +288,12 @@ final class Parallel: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
                 r.top >= 0 && r.bottom <= innerHeight && getComputedStyle(el).visibility === 'visible';
             });
             if (!version || badge?.innerText !== 'v' + version) return 'version';
-            return ready() && document.querySelector('#surface [data-project] .realOpen') ? 'ready' : 'empty';
+            const personal = document.querySelector('#nav [data-key="mine"]') &&
+              document.querySelector('.top [data-do="new"]:enabled');
+            const content = document.querySelector('#surface [data-project] .realOpen, #surface .board');
+            const sources = document.querySelector('#nav [data-key="remote-codex"]') &&
+              document.querySelector('#nav [data-key="local-codex"]');
+            return ready() && personal && content && sources ? 'ready' : 'empty';
             """
             webView.callAsyncJavaScript(test, arguments: ["version": runningVersion], in: nil, in: .page) { [runningVersion] result in
                 let log = Logger(subsystem: "local.parallel.codexboard", category: "launch")
@@ -296,7 +303,7 @@ final class Parallel: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
                 } else if case .success(let state) = result, state as? String == "version" {
                     log.notice("Missing or incorrect app version")
                 } else {
-                    log.notice("No project cards rendered")
+                    log.notice("Board content or personal task controls unavailable")
                 }
             }
         }

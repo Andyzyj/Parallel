@@ -603,6 +603,243 @@ body{background:var(--canvas)}
  .top .split .btn{font-size:0;gap:0}
  .top .split .btn .i{display:block}
 }
+
+.real .navsection .iconbtn{margin-right:-6px;color:var(--brand)}
+.real .navsection{margin-top:12px;padding-top:12px}
+.codexBreak{border-top:1px solid var(--line);margin:14px 9px 12px}
+.codexNav{position:relative}
+.codexNav .iconbtn{position:absolute;top:6px;right:3px;opacity:0;pointer-events:none}
+.codexNav:is(:hover,:focus-within) .iconbtn{opacity:1;pointer-events:auto}
+.codexNav:is(:hover,:focus-within) .navitem{padding-right:35px}
+.codexNav:is(:hover,:focus-within) .num{display:none}
+.codexNav:hover .navitem:not(.selected){background:var(--surface-hover)}
+.codexNav .iconbtn:hover{color:var(--brand);background:var(--pale)}
+#menu .menuLabel{max-width:min(240px,80vw);color:var(--body)}
+.numberState{border-radius:8px;background:var(--line);width:23px;height:14px;display:flex;align-items:center;padding:2px;margin-left:auto}
+.numberState:before{content:'';border-radius:50%;width:10px;height:10px;background:#fff;box-shadow:0 1px 2px #1112}
+.numberState.on{background:var(--brand);justify-content:flex-end}
+.numberMark{display:inline-flex;align-items:center;color:var(--brand)}
+.numberProject{gap:8px;margin-bottom:14px}
+.numberProject strong{font-size:15px}
+.numberInfo{padding:12px 14px;margin:14px 0 10px;background:var(--soft);border-radius:10px}
+.numberInfo .row{gap:10px;font-size:13px}
+.numberInfo .i{color:var(--brand)}
+.numberInfo .tag{flex:none}
+.numberPreview{margin:14px 0 10px;max-height:min(34vh,320px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:10px}
+.numberPair{display:grid;grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);gap:9px;align-items:center;padding:11px 14px;font-size:13px;line-height:1.55;overflow-wrap:anywhere;color:var(--body)}
+.numberPair+.numberPair{border-top:1px solid var(--line)}
+.numberPair strong{font-weight:550;color:var(--brand)}
+.numberPair .i{color:var(--quiet)}
+.numberPair.head{background:var(--soft);color:var(--quiet);font-size:12px;position:sticky;top:0;padding-block:7px}
+#modal .numberInfo p.small{margin-top:7px}
+.projectLinks{flex-wrap:wrap;margin-bottom:12px}
+.projectChip{max-width:100%;padding:6px 10px 6px 7px;gap:7px;font-size:13px;border-radius:8px;border:1px solid var(--line);background:var(--surface);display:inline-flex;align-items:center}
+.projectChip .num{font-size:12px;white-space:nowrap;color:var(--quiet)}
+.projectChip .i{color:var(--quiet)}
+.workRow:hover strong,.projectChip:hover{color:var(--brand)}
+.personalPanel .projectLinks{margin:12px 0 0}
+.personalPanel .projectLinks>span:first-child{display:none}
+.personalPanel .totals:last-child{margin-bottom:0}
+.personalPanel .panelTop{padding:0}
+.real .projectPicker{font-size:13px}
+.projectPicker>p{margin:4px 0 10px}
+.workFilters .projectSearch{display:flex;flex:1;gap:7px;color:var(--quiet)}
+.projectSearch input{flex:1;min-width:0;border:0;padding:0;outline:0;background:none;color:var(--ink)}
+.workFilters{align-items:flex-end}
+.workFilters>label:has(select){max-width:41%;min-width:0}
+.workFilters select.field{cursor:pointer;font-size:13px}
+.workFilters+.small{margin-top:6px}
+.workDevice{color:var(--brand);font-size:12px;font-weight:500}
+.workLatest .workDevice,.projectLabel .workDevice{display:block;margin-top:2px}
+.workDevice.here{color:var(--quiet);font-weight:400}
+#workSourceHint{margin:-6px 0 12px}
+.sessionCheck .muted{margin-top:2px}
+.sessionCheck:has(:disabled){cursor:default;opacity:.62}
+#workForm .sessionCheck:focus-within{outline:2px solid var(--brand);outline-offset:-2px}
+#projectOptions{max-height:min(210px,29vh);overflow:auto;overscroll-behavior:contain;margin-top:6px}
+#projectOptions .sessionCheck{min-height:41px}
+#projectOptions .sessionCheck:hover{color:var(--brand)}
+#projectOptions p,#sessionOptions p{padding:12px}
+#projectOptions .small{white-space:nowrap}
+.projectPicker .missing{margin:0}
+@media(hover:none),(max-width:790px){
+ .codexNav .iconbtn{opacity:1;pointer-events:auto}
+ .codexNav .num{display:none}.codexNav .navitem{padding-right:35px}
+}
+.real .workRows+.workLinks,.real .sessionChoice+.workRows,.real .workLinks{margin-top:10px}
+.workLinks{flex-wrap:wrap}
+.workRow{width:100%;padding:13px 16px;gap:10px;justify-content:flex-start;color:var(--body)}
+.workRow strong{font-weight:550;color:var(--ink)}
+.workRow+.workRow{border-top:1px solid var(--line)}
+.workRow .workLabel{font-size:12px;max-width:27%;color:var(--quiet)}
+.workRow:hover,.sessionCheck:hover,.statusPick:hover{background:var(--surface-hover)}
+.workRow:focus-visible{outline-offset:-3px}
+.workRow .small,.workDue{white-space:nowrap;font-size:12px}
+.workDue{color:var(--quiet);font-variant-numeric:tabular-nums;gap:5px}
+.workDue.overdue,.danger{color:#bb413d}
+.workCard{cursor:auto;min-width:0}
+.workCard:hover{transform:none;border-color:var(--card-border)}
+.workCard .workOpen{display:block;width:calc(100% + 2 * var(--in));margin:calc(-1 * var(--in));padding:var(--in);border-radius:12px}
+.workCard .workOpen strong{font-size:15px;line-height:1.55;margin-top:10px}
+.workCard .workOpen:hover strong,.statusPick:hover{color:var(--brand)}
+.workCard .workOpen .summary{font-size:13px;color:var(--body)}
+.workCard .source{flex-wrap:wrap;min-height:42px;height:auto;padding:6px 0;gap:4px 7px;color:var(--quiet)}
+.workCard .workDue{font-size:11.5px;gap:4px}
+.workLatest{display:block;width:100%;padding:8px 10px;border-radius:8px;background:var(--soft);color:var(--body)}
+.workCard .workLatest{margin-top:12px}
+.personalPanel .workLatest{margin-top:14px}
+.workLatest:hover{background:var(--pale)}
+.workLatest>.row{flex-wrap:wrap;gap:3px 5px;color:var(--quiet);font-size:11.5px}
+.workLatest .time{margin:0;font-size:11px}
+.workLatest>.cut{display:block;margin-top:3px;font-size:13px;font-weight:500}
+.workLatest .allSessions{margin-left:auto;color:var(--brand);gap:2px;white-space:nowrap}
+.workLatest .unseen{width:6px;height:6px;margin-right:3px}
+.workLatest+.source{margin-top:12px}
+#workSessions{scroll-margin-top:16px}
+#workSessions .sessionList{max-height:min(42vh,360px);overflow:auto;padding:0 3px 3px;margin:0 -3px}
+#workSessions .cut{display:block}
+#workSessions .statusLabel{font-size:12px;white-space:nowrap}
+#workSessions .muted{margin-top:3px}
+.board .workCard,.board .workOpen{cursor:grab;-webkit-user-select:none;user-select:none}
+.board .workCard .cardtop{touch-action:none;-webkit-touch-callout:none}
+@media(pointer:coarse){
+ .board .workCard .cardtop:before{content:"";flex:none;width:9px;height:15px;background:radial-gradient(circle,var(--quiet) 1px,transparent 1.4px) 0 0/4.5px 5px}
+}
+.movingWork *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+.movingWork #content{scroll-behavior:auto}
+.movingWork .workOrigin{opacity:.32}
+.movingWork .workGhost{position:fixed;top:0;left:0;z-index:100;transition:none;opacity:.94;border-color:var(--brand);box-shadow:0 12px 32px #1e174829}
+.workGhost,.workGhost *{pointer-events:none}
+.movingWork .lane.dropHere,.movingWork #mobileLanes .dropHere{background:var(--pale);outline:2px dashed var(--brand);outline-offset:3px;border-radius:12px}
+.movingWork .dropHere .blankLane{color:var(--brand);border-color:transparent;background:transparent}
+.movingWork .lane .workCard:hover{box-shadow:none}
+.movingWork #mobileLanes{position:sticky;top:0;background:var(--canvas);z-index:2}
+.statusPick{border-radius:7px;margin-left:-6px;padding:5px 6px;font-size:12px;gap:4px;color:var(--body)}
+.statusPick .i{width:12px;height:12px}
+.real .board{margin-top:0;align-items:stretch}
+.real .lane{min-width:0}
+.real .laneHead{height:49px;padding-top:0}
+.real .laneHead .iconbtn{margin-right:0}
+.real .laneHead h2{font-size:14px}
+.real .blankLane{min-height:64px;border-color:var(--card-border);color:var(--quiet)}
+.real .blankLane:hover{border-color:var(--brand);color:var(--brand);background:var(--surface)}
+.real .progress{background:var(--soft)}
+.real .workFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.workFields .fieldLabel{min-width:0}
+#inlineProject{grid-column:1/-1}
+#workForm select{appearance:none;padding-right:30px;overflow:hidden;text-overflow:ellipsis}
+#workForm label:has(select){position:relative}
+#workForm label:has(select):after{content:'';position:absolute;bottom:18px;right:15px;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+#workForm textarea{min-height:82px}
+#workForm .actions{margin-top:16px}
+#workForm .danger{padding:0;margin-top:14px}
+#workForm .sessionPicker{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.sessionPicker summary{color:var(--body)}
+.sessionPicker summary .tag{margin-left:5px}
+#sessionOptions{margin-top:8px;max-height:min(26vh,236px);overflow:auto;overscroll-behavior:contain}
+.sessionCheck,.inlineLink{gap:10px;padding:7px 9px;border-radius:7px;cursor:pointer}
+.sessionCheck:has(:checked),.inlineLink:has(:checked){background:var(--pale)}
+.sessionCheck input,.inlineLink input{margin:0;accent-color:var(--brand);width:16px;height:16px;flex:none}
+.inlineLink{font-size:13px;margin-top:10px}
+.sessionCheck .cut{display:block}
+.sessionCheck strong{color:var(--ink);font-size:13.5px;font-weight:500}
+.real .eventText{white-space:pre-wrap}
+#modal .workRows .workLabel,#modal .workRows .workDue{display:none}
+#workForm button.grow{justify-content:flex-start}
+.real .missing{padding:12px 0}
+@media(max-width:790px){
+ .real .top .tag{display:none}
+ .real .top .edition:before{content:none}
+ .real .workRow .workLabel{display:none}
+ .real .workRow{padding:12px;gap:7px}
+}
+@media(max-width:650px){
+ .real .top .primary{padding:0;width:33px}
+ .real .top .primary span{display:none}
+ .real .tabs{gap:12px}
+ .real #mobileLanes:empty{display:none}
+ .real #mobileLanes .on{background:var(--surface)}
+ .real .lane+.lane{margin-top:6px}
+ .real .workFields .field{font-size:14px;padding:8px}
+ .real .sectionHead .btn{padding:0 8px}
+ .real .sectionHead .linkbtn{padding:7px 1px}
+}
+@media(max-width:410px){
+ .real .workRow .small,.real .sectionHead .btn .i,.real .sectionHead .linkbtn .i{display:none}
+ .real .tabs{gap:10px}
+}
+@media(prefers-color-scheme:dark){.workDue.overdue,.danger{color:#ff9990}}
+
+.sourceBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 0}
+.sourceTabs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:3px;background:var(--soft);border:1px solid var(--line);border-radius:10px}
+.sourceTabs button{padding:5px 9px;min-height:30px;border-radius:7px;color:var(--body);font-size:12px;white-space:nowrap}
+.sourceTabs button:hover{color:var(--ink)}
+.sourceTabs button[aria-pressed=true]{background:var(--surface);color:var(--brand);box-shadow:0 1px 3px #2020391a;font-weight:600}
+.sourceTabs .num{color:var(--body);font-size:11px}
+.sourceDevice{position:relative;max-width:100%;min-width:0}
+.sourceDevice select{appearance:none;width:100%;max-width:240px;min-height:38px;padding:0 30px 0 12px;border:1px solid var(--line);border-radius:9px;color:var(--body);background:var(--surface);text-overflow:ellipsis;cursor:pointer}
+.sourceDevice .i{position:absolute;right:9px;top:12px;pointer-events:none;color:var(--quiet)}
+.remoteNav{margin-bottom:8px}
+.remoteNav .remoteDeviceNav{padding-left:19px;gap:8px;height:35px;font-size:13px}
+.remoteNav .remoteDeviceNav .i{width:15px;height:15px}
+.overviewLocal{margin-top:20px;min-height:31px;gap:8px;color:var(--body)}
+.overviewLocal h2{font-size:14px;color:var(--ink)}
+.remoteArea>.sectionHead{min-height:54px}
+.remoteArea>.remoteDevice+.remoteDevice{margin-top:15px}
+.remoteNotice,.remoteEmpty{padding:13px 15px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--body);font-size:13px}
+.remoteNotice{align-items:flex-start;gap:9px;margin:4px 0 12px}
+.remoteNotice .i{color:var(--quiet);margin-top:1px}
+.remoteEmpty{min-height:54px;justify-content:space-between}
+.remoteDevice{min-width:0;background:var(--surface);border:1px solid var(--card-border);border-radius:13px;box-shadow:0 2px 4px #20203908}
+.remoteDeviceHead{padding:14px 16px;min-height:66px;gap:10px;flex-wrap:wrap}
+.remoteDeviceMark{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:9px;background:var(--pale);color:var(--brand)}
+.remoteDeviceTitle{flex:1 1 120px;min-width:0}
+.remoteDeviceTitle h3{font-size:14px;line-height:1.4;color:var(--ink)}
+.remoteMeta{display:flex;align-items:center;flex-wrap:wrap;gap:2px 7px;margin-top:3px;color:var(--body);font-size:12px}
+.remoteDeviceHead .linkbtn{margin-left:auto}
+.remoteProject+.remoteProject{border-top:1px solid var(--line)}
+.remoteProjectHead{min-height:42px;padding:8px 16px;gap:8px;background:var(--subtle);border-block:1px solid var(--line)}
+.remoteProject+.remoteProject .remoteProjectHead{border-top:0}
+.remoteProjectHead h4{font-size:13px;color:var(--ink)}
+.remoteProjectHead .num{font-size:12px;color:var(--body);white-space:nowrap}
+.remoteThread{display:grid;grid-template-columns:18px minmax(0,1fr) auto minmax(76px,auto) 15px;align-items:center;justify-items:start;gap:9px;width:100%;min-height:44px;padding:7px 15px 7px 17px;color:var(--body);font-size:13px}
+.remoteThread+.remoteThread{border-top:1px solid var(--line)}
+.remoteThread:hover{background:var(--surface-hover)}
+.remoteThread:focus-visible{outline-offset:-3px}
+.remoteThread strong{width:100%;color:var(--ink);font-weight:500}
+.remoteThread:hover strong{color:var(--brand)}
+.remoteThread>.i,.remoteThread time{color:var(--body)}
+.remoteUpdated{justify-self:end;text-align:right;font-size:12px;white-space:nowrap}
+.remoteThread:last-child{border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
+.remoteProject:last-child{border-radius:inherit}
+.remoteBadge{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:11.5px;line-height:18px;font-weight:500;padding:1px 7px;border-radius:6px;background:var(--soft);color:var(--body)}
+.remoteBadge:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.remoteBadge:is([data-state=live],[data-state=completed]){color:#08765b;background:#e5f7ef}
+.remoteBadge:is([data-state=cached],[data-state=waiting],[data-state=interrupted]){color:#895c15;background:#fff4df}
+.remoteBadge[data-state=running]{color:var(--brand);background:var(--pale)}
+.remoteBadge[data-state=error]{color:#aa3834;background:#ffeceb}
+.remoteBadge[data-state=unknown]{color:var(--quiet);background:transparent;font-weight:400}
+.remoteBadge[data-state=unknown]:before{display:none}
+.remoteMore{display:flex;align-items:center;justify-content:center;gap:7px;padding:6px;border-top:1px solid var(--line);color:var(--body);font-size:12px}
+.remoteNoThreads{padding:10px 15px;border-top:1px solid var(--line);font-size:12px;color:var(--body)}
+.remoteDetailMeta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 12px;margin:12px 0;color:var(--ink);font-size:13px}
+.remoteDetailMeta dt{color:var(--body)}
+.remoteDetailMeta dd{margin:0;overflow-wrap:anywhere}
+@media(prefers-color-scheme:dark){
+ .remoteBadge:is([data-state=live],[data-state=completed]){color:#91e4c2;background:#254136}
+ .remoteBadge:is([data-state=cached],[data-state=waiting],[data-state=interrupted]){color:#f1ce8c;background:#463824}
+ .remoteBadge[data-state=error]{color:#ffaaa6;background:#4b2f34}
+}
+@media(max-width:470px){
+ .sourceTabs button{padding-inline:7px}
+ .remoteDeviceHead{padding:12px}
+ .remoteDeviceHead .linkbtn{padding-inline:4px;font-size:12px}
+ .remoteProjectHead{padding-inline:12px}
+ .remoteThread{grid-template-columns:17px minmax(0,1fr) auto;gap:2px 8px;padding:8px 12px}
+ .remoteThread strong{white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+ .remoteThread>.i:last-child{display:none}
+ .remoteUpdated{grid-column:2;grid-row:2;justify-self:start}
+}
 </style>
 </head>
 <body>
@@ -698,6 +935,9 @@ for(const label of $$('.edition')){
  label.title='Parallel '+edition;
 }
 const paths={
+ hash:'M10 3 6 21M18 3l-4 18M4 9h17M3 15h17',
+ restore:'M3 4v6h6M3.5 10a9 9 0 1 1 1.8 8M12 7v5l3 2',
+ numbered:'M10 6h11M10 12h11M10 18h11M3 5l1.5-1v4M3 12a1.5 1.5 0 1 1 3 0c0 1-3 2-3 3h3M3 18h3l-2 1.5a1.5 1.5 0 1 1-1 2',
  grid:'M4 3h5q1 0 1 1v5q0 1-1 1H4q-1 0-1-1V4q0-1 1-1zm11 0h5q1 0 1 1v5q0 1-1 1h-5q-1 0-1-1V4q0-1 1-1zM4 14h5q1 0 1 1v5q0 1-1 1H4q-1 0-1-1v-5q0-1 1-1zm11 0h5q1 0 1 1v5q0 1-1 1h-5q-1 0-1-1v-5q0-1 1-1z',
  board:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2zM9 4v16m6-16v16',
  tasks:'M9 5h11M9 12h11M9 19h11M3 5l1 1 2-2m-3 8 1 1 2-2m-3 8 1 1 2-2',
@@ -813,7 +1053,7 @@ function head(title,tag,visual=''){
  $('.search kbd').hidden=!!query;$('[data-do=clearQuery]').hidden=!query;
 }
 let view='board',scope='all',query='',sort='new',stage='',mobileLane='',navFold=false;
-let popTarget=null,lastFocus,toastTimer,dialog='',detail='',sessionFilter='',pendingVersion='';
+let popTarget=null,popRect,lastFocus,toastTimer,dialog='',detail='',sessionFilter='',pendingVersion='';
 const search=$('#search'),menu=$('#menu'),modal=$('#modal'),shade=$('#shade'),surface=$('#surface'),content=$('#content');
 function toast(msg,link='',title='查看',action=live?'realDetail':'detail'){
  const el=$('#snack');
@@ -821,7 +1061,12 @@ function toast(msg,link='',title='查看',action=live?'realDetail':'detail'){
  toastTimer=setTimeout(()=>el.hidden=true,4400);
 }
 function warning(msg){$('#warning').textContent=msg;$('#warning').hidden=!msg}
-function error(msg){const el=$('#problem');if(el)el.textContent=msg;else toast(msg)}
+function error(msg){
+ const el=$('#problem');
+ if(!el)return toast(msg);
+ el.textContent=msg;
+ if(msg)el.scrollIntoView({block:'nearest'});
+}
 const problem='<p id="problem" class="err" role="alert"></p>';
 function openModal(type,title,body,drawer=false,extra=''){
  hideMenu(); hideNav();$('#snack').hidden=true;
@@ -842,17 +1087,31 @@ const divider='<div class="divider"></div>';
 function option(name,k,label,visual='',active=false,extra=''){
  return `<button class="option ${active?'active':''}" ${actions(name,k)}>${visual}${esc(label)}${active?icon('check','sm end'):extra}</button>`;
 }
-function showMenu(el,html){
- if(popTarget===el)return hideMenu();
+function showMenu(el,html,point){
+ if(popTarget===el&&!point)return hideMenu();
  popTarget=el;menu.innerHTML=html;menu.hidden=false;
  const r=el.getBoundingClientRect(),w=menu.offsetWidth,h=menu.offsetHeight;
- menu.style.left=Math.max(10,Math.min(innerWidth-w-10,r.right-w))+'px';
- menu.style.top=Math.max(8,r.bottom+h+12>innerHeight?r.top-h-6:r.bottom+6)+'px';
- if(el.matches(':focus-visible'))menu.querySelector('button')?.focus();
+ popRect=r;
+ const left=point?point.clientX:r.right-w;
+ const top=point?point.clientY:r.bottom+h+12>innerHeight?r.top-h-6:r.bottom+6;
+ menu.style.left=Math.max(10,Math.min(innerWidth-w-10,left))+'px';
+ menu.style.top=Math.max(8,Math.min(innerHeight-h-8,top))+'px';
+ if(!point&&el.matches(':focus-visible'))menu.querySelector('button')?.focus({preventScroll:true});
 }
 function hideMenu(){menu.hidden=true;popTarget=null}
-function resetFilters(){query=stage=mobileLane='';search.value='';$('.top').parentElement.classList.remove('searching')}
-function activate(k){scope=k;resetFilters();hideNav();content.scrollTop=0;render()}
+function resetFilters(){query=stage=mobileLane=remote.group='';search.value='';$('.top').parentElement.classList.remove('searching')}
+const isRemoteScope=k=>k==='remote-codex'||k.startsWith('r:');
+const isCodexOverview=k=>k==='all'||k==='local-codex'||isRemoteScope(k);
+function activate(k,tab,group=''){
+ if(live){
+  if(k.startsWith('w:')&&!personalProject(k.slice(2))){k='mine';toast('这个个人项目已不存在')}
+  if(k.startsWith('p:')&&!local.byProject.has(k.slice(2))){k='all';toast('这个 Codex 项目暂不可用')}
+  if(k.startsWith('r:')&&!remote.devices.some(d=>d.id===k.slice(2)))k='remote-codex';
+  if(isPersonal()||k==='mine'||k.startsWith('w:')||k.startsWith('p:'))view=tab||'board';
+  if(isRemoteScope(k))view='board';
+ }
+ scope=k;resetFilters();remote.group=group;hideNav();content.scrollTop=0;render();
+}
 function empty(text,act='clearFilters',label='清空筛选'){
  return `<div class="empty"><span>${icon('empty','lg')}</span><h2>${esc(text)}</h2>${act?btn(act,label):''}</div>`;
 }
@@ -861,11 +1120,57 @@ function chips(pairs){
 }
 
 const local={projects:[],threads:[],warnings:[],byId:new Map(),byProject:new Map(),marks:new Map(),ready:false,busy:false,opening:false,etag:'',stopped:false};
+const remote={devices:[],warning:'',sort:'new',group:''};
+const remoteStates={
+ running:'运行中',waiting:'等待处理',idle:'空闲',error:'出错',completed:'已完成',interrupted:'已中断',unknown:'状态未知'
+};
+const remoteConnections={live:'已连接',cached:'连接未确认',offline:'未连接'};
+const remoteInstant=t=>typeof t==='number'&&t>0&&Number.isFinite(new Date(t).getTime())?t:null;
+function readRemote(data){
+ remote.warning=typeof data?.warning==='string'?data.warning:'';
+ if(!Array.isArray(data?.devices)){
+  remote.devices=[];
+  remote.warning='远端同步暂不可用。';
+  return;
+ }
+ const devices=new Map();
+ let partial=false;
+ for(const d of data.devices){
+  if(!d||typeof d.id!=='string'||!/^[a-z\d_-]+$/i.test(d.id)||typeof d.name!=='string'||!Array.isArray(d.projects)||!Array.isArray(d.threads)){
+   partial=true;
+   continue;
+  }
+  const groups=new Map(),threads=new Map();
+  for(const p of d.projects){
+   if(!p||typeof p.id!=='string'||typeof p.name!=='string'){partial=true;continue}
+   groups.set(p.id,{id:p.id,name:p.name,source:p.source,items:[]});
+  }
+  for(const t of d.threads){
+   if(!t||typeof t.id!=='string'||typeof t.title!=='string'){partial=true;continue}
+   const p=groups.get(t.projectId);
+   threads.set(t.id,{id:t.id,title:t.title,project:p,updatedAt:remoteInstant(t.updatedAt),statusAt:remoteInstant(t.statusAt),
+    status:typeof t.status==='string'&&Object.hasOwn(remoteStates,t.status)?t.status:'unknown'});
+  }
+  const unassigned={id:'',name:'未归类',source:'unassigned',items:[]};
+  for(const t of threads.values()){
+   const p=t.project||unassigned;
+   t.project={name:p.name,source:p.source};
+   p.items.push(t);
+  }
+  const projects=[...groups.values()];
+  if(unassigned.items.length)projects.push(unassigned);
+  const connection=typeof d.connection==='string'&&Object.hasOwn(remoteConnections,d.connection)?d.connection:'cached';
+  devices.set(d.id,{id:d.id,name:d.name,alias:typeof d.alias==='string'?d.alias:'',connection,syncedAt:remoteInstant(d.syncedAt),groups:projects,threads});
+ }
+ remote.devices=[...devices.values()];
+ if(partial&&!remote.warning)remote.warning='部分远端数据暂不可用。';
+}
 function cacheTab(){
  try{sessionStorage.setItem('board-tab',JSON.stringify({marks:[...local.marks]}))}catch{}
 }
 function startLocal(){
  document.body.classList.add('real');
+ scope='mine';
  const key=location.hash.slice(1);
  local.key=key;
  try{
@@ -879,14 +1184,12 @@ function startLocal(){
  $('.lower').innerHTML=`<button class="navitem" data-do="automatic">${icon('pulse')}自动同步<i id="autoSignal" class="connection end"></i></button>
  <button class="navitem" data-do="moreLocal">${icon('more')}更多<span id="signal" class="connection end"></span></button>`;
  $('.profilebox').innerHTML=`<button class="navitem" data-do="stop">${icon('stop')}结束本机联动</button>`;
- $('.split').outerHTML='<span id="sync" class="syncStatus">正在连接</span>';
- $('.top .primary').outerHTML=`<button class="btn primary" data-do="refresh" id="refreshing" aria-label="刷新项目">${icon('refresh')}<span>刷新</span></button>`;
- $('.tab[data-key=board]').innerHTML=icon('grid')+'项目看板';
+ $('.split').outerHTML=`<span id="sync" class="syncStatus">正在连接</span><button class="iconbtn" data-do="refresh" id="refreshing" title="刷新看板" aria-label="刷新看板">${icon('refresh')}</button>`;
+ $('.top .primary').disabled=true;
  $('.tab[data-key=projects]').remove();
- $('.tab[data-key=activity]').innerHTML=icon('pulse')+'最近更新';
- search.placeholder='搜索本机项目、会话…';search.setAttribute('aria-label','搜索本机项目、会话');
- head('全部项目','本机 Codex');
- surface.innerHTML=empty('正在读取本机项目…','');
+ liveTabs();
+ head('任务总览','本机');
+ surface.innerHTML=empty('正在读取看板…','');
  syncLocal();
 
 }
@@ -902,14 +1205,17 @@ async function requestLocal(path,payload){
  const headers={'X-Board-Key':local.key};
  if(payload)headers['Content-Type']='application/json';
  else if(local.etag)headers['If-None-Match']=local.etag;
- const cancel=new AbortController(),limit=setTimeout(()=>cancel.abort(),9500);
+ const cancel=new AbortController(),limit=setTimeout(()=>cancel.abort(),path==='numbering'?180000:9500);
  let r;
  try{r=await fetch('/api/'+path,{method:payload?'POST':'GET',headers,body:payload?JSON.stringify(payload):undefined,cache:'no-store',redirect:'error',credentials:'omit',signal:cancel.signal})}
  catch{throw new Error('本机联动已断开，请重新打开看板。')}
  finally{clearTimeout(limit)}
  if(path==='board'&&r.headers.get('X-Board-Lifetime')==='tab')holdTab();
  if(r.status===304)return null;
- if(!r.ok)throw new Error((await r.json()).error||'本机联动未响应');
+ if(!r.ok){
+  const err=new Error((await r.json()).error||'本机联动未响应');
+  err.status=r.status;throw err;
+ }
  const data=await r.json();
  if(!payload)local.etag=r.headers.get('etag')||'';
  return data;
@@ -918,40 +1224,57 @@ const unreadReceipt=e=>e&&!e.seen&&!reportSeen.has(e.eventId);
 const hasChange=t=>!!unreadReceipt(linked(t)?.head);
 
 async function syncLocal(manual=false){
+ if(manual)updateTimes();
  if(local.busy||local.stopped)return;
  local.busy=true;if(manual)$('#refreshing').classList.add('spin');
  try{
+  const previous=work;
   const data=await requestLocal('board');
   if(local.stopped)return;
   if(!data&&!manual&&!local.disconnected)return;
   if(data){
-   if(data.warnings.length){
-    local.etag='';
-    throw new Error(data.warnings.join(' · '));
+   const keepCatalog=data.warnings.length&&(local.threads.length||(!data.projects.length&&local.projects.length));
+   if(keepCatalog){
+    data.projects=local.projects;data.threads=local.threads;
+    data.warnings.push('已保留上次读取的 Codex 内容。');
    }
-   if(local.ready&&data.automatic?.status==='error'){
-    local.etag='';
-    local.automatic={...local.automatic,status:'error',issues:data.automatic.issues};
-    $('#autoSignal').className='connection end pending';
-    $('#autoSignal').title=autoStatus(local.automatic);
-    warning(data.automatic.issues.join(' · ')+' 已保留上次读取的结果。');
-    return;
+   if(local.automatic&&(keepCatalog||data.automatic.status==='error')){
+    data.automatic={...local.automatic,status:'error',issues:data.automatic.issues};
+    for(const t of data.threads)t.updatedAt=local.byId.get(t.id)?.updatedAt||t.updatedAt;
    }
    await linkAliases(data);
    if(local.stopped)return;
-   Object.assign(local,data);
+   local.projects=data.projects;local.threads=data.threads;local.automatic=data.automatic;
+   readRemote(data.remote);
+   local.disconnected=false;
+   local.numbering=data.numbering;
+   local.byId=new Map(data.threads.map(t=>[t.id,t]));
+   local.byProject=new Map(data.projects.map(p=>[p.id,p]));
+   local.projectThreads=new Map(local.projects.map(p=>[p.id,[]]));
+   for(const t of local.threads)local.projectThreads.get(t.projectId)?.push(t);
+   indexWorkSources();
+   local.receipts=withAutomatic(reportLog);
+   local.warnings=!data.projects.length&&data.warnings.length&&!data.workError?
+    ['未连接 Codex，个人项目和任务仍可正常使用。']:data.warnings;
+   if(previous===work||data.work?.revision>work.revision){
+    local.workError=data.workError;
+    if(data.work)work=data.work;
+   }
+   $('.top .primary').disabled=!!local.workError;
    if(data.preferences){
      local.marks=new Map(Object.entries(data.preferences.marks));
      sort=data.preferences.sort;navFold=data.preferences.fold;
    }
-   local.byId=new Map(data.threads.map(t=>[t.id,t]));
-   local.byProject=new Map(data.projects.map(p=>[p.id,p]));
-   local.receipts=withAutomatic(reportLog);
    local.ready=true;cacheTab();
-   if(scope.startsWith('p:')&&!local.byProject.has(scope.slice(2)))scope='all';
-   render();
+   if(scope.startsWith('p:')&&!local.byProject.has(scope.slice(2)))activate('all');
+   else if(scope.startsWith('w:')&&!personalProject(scope.slice(2)))activate('mine');
+   else if(scope.startsWith('r:')&&!remote.devices.some(d=>d.id===scope.slice(2)))activate('remote-codex');
+   else render();
+   $('#workForm')?.dispatchEvent(new Event('workrefresh'));
    if(dialog==='realDetail'){
     const current=local.byId.get(detail);
+    const links=threadWork(detail);
+    if($('#threadWork').innerHTML!==links)$('#threadWork').innerHTML=links;
     if(!current){closeModal();toast('这条会话已移出当前列表')}
     else if(current.updatedAt!==pendingVersion||linked(current)?.head?.eventId!==local.openedReport){
       if($('#note')?.matches(':focus')||$('#note')?.value!==(local.marks.get(detail)||'')||modal.querySelector('details[open]')){
@@ -960,18 +1283,31 @@ async function syncLocal(manual=false){
     }else if(!hasChange(current))modal.querySelector('[data-do=seen]')?.remove();
    }
   }
-  local.disconnected=false;
+  if(local.disconnected){
+   local.disconnected=false;
+   if(isCodexOverview(scope)||isPersonal())render();
+  }
+  if($('#workSessions'))refreshWorkSessions();
+  if(dialog==='remoteDetail')refreshRemoteDetail();
   const auto=local.automatic||{status:'off'};
   const light=$('#autoSignal');light.className='connection end '+(auto.status==='received'?'live':auto.status==='off'?'':'pending');
   light.title=autoStatus(auto);
-  warning((auto.issues||[]).join(' · '));
+  const numbers=local.numbering;
+  const stalled=numbers?.failed.map(id=>local.byProject.get(id)?.name).filter(Boolean);
+  const issue=numbers?.unavailable?'无法读取会话编号设置，请检查本机编号记录。':
+   stalled?.length?`${stalled.join('、')} 有未确认的编号。可右键选择「历史会话补号」核对。`:'';
+  warning([local.workError,...local.warnings,issue,...(auto.issues||[])].filter(Boolean).join(' · '));
   $('#sync').innerHTML=`<span class="connection live"></span>已连接`;
-  if(manual)toast(data?'已载入最新项目与会话':'已刷新，没有新变化');
+  if(manual)toast(data?'已载入最新看板':'已刷新，没有新变化');
  }catch(err){
   if(local.stopped)return;
+  const wasConnected=!local.disconnected;
   local.disconnected=true;$('#sync').textContent='未连接';
   warning(err.message+(local.ready?' 当前显示上次读取的内容。':''));
   if(!local.ready)surface.innerHTML=empty('暂时无法读取本机项目','refresh','重新连接');
+  else if(wasConnected&&(isCodexOverview(scope)||isPersonal()))render();
+  if($('#workSessions'))refreshWorkSessions();
+  if(dialog==='remoteDetail')refreshRemoteDetail();
  }finally{local.busy=false;$('#refreshing')?.classList.remove('spin')}
 }
 function localCompare(a,b){return (sort==='new'?b-a:a-b)}
@@ -986,12 +1322,12 @@ function threadCue(t){
  }
  return icon('clock');
 }
-function realThread(t,asRow=false){
+function realThread(t,asRow=false,showOrigin=false){
  const p=local.byProject.get(t.projectId);
  const note=local.marks.get(t.id);
  return `<div class="realThread${waiting(t)?' is-waiting':hasChange(t)?' is-fresh':''}" data-thread="${esc(t.id)}">
   <button class="realOpen" ${actions('openThread',t.id)} title="在 Codex 打开 · ${esc(t.title)}">
-   ${asRow?projectIcon(p.id,p.name,23,true)+`<span class="projectLabel cut">${esc(p.name)}</span>`:''}
+   ${asRow?projectIcon(p.id,p.name,23,true)+`<span class="projectLabel cut">${esc(p.name)}${showOrigin?'<span class="workDevice here">本机</span>':''}</span>`:''}
    <span class="realTitle clamp">${hasChange(t)?dots:''}${esc(t.title)}</span>
    ${localUpdate(t)}
    ${note&&!asRow?`<span class="nextline">${icon('next','sm')}<span class="cut">${esc(note)}</span></span>`:''}
@@ -999,7 +1335,7 @@ function realThread(t,asRow=false){
     <span class="jump">在 Codex 打开${icon('open')}</span>
    </span>
   </button>
-  ${ibtn('realDetail','info','会话详情与标记',t.id)}
+  ${ibtn('realDetail','info','会话详情、关联与标记',t.id)}
  </div>`;
 }
 const active=t=>waiting(t)||hasChange(t);
@@ -1051,53 +1387,1045 @@ function realList(items){
  }
  return [...groups].map(([label,ts])=>`<div class="sectionHead"><h2>${label}</h2>${ts.length} 个会话</div><div class="recents realRowList">${ts.map(t=>realThread(t,true)).join('')}</div>`).join('');
 }
+
+let work={revision:0,projects:[],tasks:[]};
+const workStates={todo:'待办',doing:'进行中',waiting:'等待中',done:'已完成'};
+const isPersonal=()=>scope==='mine'||scope.startsWith('w:');
+const personalProject=id=>work.projects.find(p=>p.id===id);
+const personalTask=id=>work.tasks.find(t=>t.id===id);
+const workIcon=(status,size)=>statusIcon(status==='waiting'?'wait':status,size);
+const workByTime=(a,b)=>localCompare(a.updatedAt,b.updatedAt);
+const matchesQuery=(q,...fields)=>!q||fields.some(s=>s?.toLowerCase().includes(q));
+const sources=p=>p?.codexProjectIds||[];
+const sourceProjects=id=>work.projects.filter(p=>sources(p).includes(id));
+const projectThreads=id=>local.projectThreads.get(id)||[];
+const workIndex={projects:new Map(),threads:new Map(),devices:new Map()};
+const remotePart=id=>/^[a-f0-9]{20}$/.test(id);
+const remoteThreadId=(d,t)=>`rt:${d.id}:${t.id}`;
+function indexWorkSources(){
+ workIndex.projects=new Map(local.projects.filter(p=>p.id!=='unassigned').map(p=>[p.id,{...p,items:projectThreads(p.id)}]));
+ workIndex.threads=new Map(local.byId);
+ workIndex.devices=new Map(remote.devices.filter(d=>remotePart(d.id)).map(d=>[d.id,d]));
+ for(const device of workIndex.devices.values()){
+  for(const group of device.groups){
+   const grouped=remotePart(group.id)&&['project','directory'].includes(group.source);
+   const projectId=grouped?`rp:${device.id}:${group.id}`:'';
+   const items=[];
+   if(grouped)workIndex.projects.set(projectId,{id:projectId,name:group.name,device,group,items});
+   for(const remote of group.items){
+    if(!remotePart(remote.id))continue;
+    const t={id:remoteThreadId(device,remote),title:remote.title,projectId,device,remote};
+    workIndex.threads.set(t.id,t);
+    items.push(t);
+   }
+  }
+ }
+}
+const workDeviceId=id=>/^r[pt]:/.test(id)?id.split(':')[1]:'';
+const missingDevice=key=>'远端设备 · '+key.slice(0,6);
+function workOrigin(id){
+ const key=workDeviceId(id);
+ const device=workIndex.devices.get(key);
+ return device?'远端 · '+device.name:key?missingDevice(key):'本机';
+}
+const workSourceName=p=>p.name+' · '+(p.device?.name||'本机');
+const sourceName=t=>{
+ const p=workIndex.projects.get(t.codexProjectId);
+ return p?workSourceName(p):'';
+};
+const workTime=t=>t.device?t.remote.updatedAt||0:latestTime(t);
+const workGroupName=t=>workIndex.projects.get(t.projectId)?.name||'未归类';
+const workSourceAction=p=>p.device?actions('workSource',p.id):actions('project','p:'+p.id);
+function workMatches(q,id,item){
+ return !q||matchesQuery(q,item?.title,item?.name,item?.title&&workGroupName(item),workOrigin(id),item?.device?.alias,
+   item?.group?.source==='directory'?'按目录推断':'');
+}
+function relatedIds(project,tasks){
+ const ids=new Set(project?.threadIds),groups=new Set(sources(project));
+ for(const task of tasks){
+  for(const id of task.threadIds)ids.add(id);
+  if(task.codexProjectId)groups.add(task.codexProjectId);
+ }
+ for(const group of groups)for(const thread of workIndex.projects.get(group)?.items||[])ids.add(thread.id);
+ return [...ids];
+}
+const sessionIds=p=>relatedIds(p,work.tasks.filter(t=>t.projectId===p.id));
+const taskSessionIds=t=>relatedIds(personalProject(t.projectId),[t]);
+const newestSession=(a,b)=>workTime(b)-workTime(a)||a.id.localeCompare(b.id);
+function byWorkTime(a,b){
+ const x=workTime(a),y=workTime(b);
+ return (x&&y?localCompare(x,y):y-x)||a.id.localeCompare(b.id);
+}
+const workPriority=t=>t.device?2:priority(t);
+function unreadSession(id){
+ const t=local.byId.get(id);
+ return t&&hasChange(t);
+}
+function taskMatches(t,q){
+ const project=personalProject(t.projectId);
+ return matchesQuery(q,t.title,t.notes,project?.name)||
+   [...sources(project),t.codexProjectId].some(id=>id&&workMatches(q,id,workIndex.projects.get(id)))||
+   t.log.some(e=>matchesQuery(q,e.text))||taskSessionIds(t).some(id=>workMatches(q,id,workIndex.threads.get(id)));
+}
+function liveTabs(p){
+ const personal=isPersonal(),remoteOnly=isRemoteScope(scope);
+ const labels=personal?[['board','任务看板'],p?['chat','关联会话 · '+sessionIds(p).length]:['grid','我的项目']]:
+   [['grid',remoteOnly?'项目与会话':'项目看板'],['pulse','最近更新']];
+ $$('.tab').forEach((el,i)=>{
+  const [name,label]=labels[i];
+  if(el.textContent!==label)el.innerHTML=icon(name)+label;
+  el.hidden=remoteOnly&&i===1;
+ });
+ search.placeholder=personal?'搜索任务、项目、设备或会话…':isCodexOverview(scope)&&scope!=='local-codex'?'搜索设备、项目或会话…':'搜索项目或会话…';
+ search.setAttribute('aria-label',search.placeholder.slice(0,-1));
+ $('.top .primary').hidden=remoteOnly;
+ $('[data-do=filter]').hidden=personal&&view==='activity';
+ $('.tools .sep').hidden=personal&&view==='activity';
+}
+function workNav(){
+ const open=work.tasks.filter(t=>t.status!=='done');
+ return `<div class="navsection"><button data-do="projects">我的项目 ${work.projects.length}${icon('right','sm')}</button>
+  ${ibtn('newProject','plus','新建项目')}</div>`+
+  work.projects.map(p=>{
+   const visual=projectIcon(p.id,p.name,21)+(sessionIds(p).some(unreadSession)?dots:'');
+   return navItem('w:'+p.id,p.name,open.filter(t=>t.projectId===p.id).length,visual,'',true);
+  }).join('');
+}
+function workDue(t){
+ if(!t.due)return '';
+ const today=stamp(Date.now(),'date'),over=t.status!=='done'&&t.due<today;
+ const date=t.due===today?'今天':t.due.startsWith(today.slice(0,4))?t.due.slice(5):t.due;
+ return `<span class="workDue row${over?' overdue':''}" data-due="${t.due}" data-status="${t.status}" title="${t.due}">${icon('clock','sm')}${over?'逾期 · '+date:date+'截止'}</span>`;
+}
+function workRows(tasks){
+ if(!tasks.length)return '';
+ return `<div class="recents workRows">${tasks.map(t=>{
+  const name=personalProject(t.projectId)?.name||sourceName(t);
+  return `<button class="workRow row" ${actions('workDetail',t.id)}>
+    ${workIcon(t.status)}<span class="muted small">${workStates[t.status]}</span>
+    <strong class="cut grow" title="${esc(t.title)}">${esc(t.title)}</strong>
+    <span class="workLabel cut">${esc(name)}</span>${workDue(t)}${icon('right','sm muted')}
+   </button>`;
+ }).join('')}</div>`;
+}
+function projectChip(p){
+ return `<button class="projectChip" ${actions('scope','w:'+p.id)}>${projectIcon(p.id,p.name,18)}<span class="cut">${esc(p.name)}</span>${icon('right','sm')}</button>`;
+}
+function sourceChips(p){
+ if(!sources(p).length)return '';
+ const buttons=sources(p).map(id=>{
+  const source=workIndex.projects.get(id);
+  if(!source)return `<span class="projectChip muted">${esc(workOrigin(id))} · 暂不可用 · ${esc(id.slice(-6))}</span>`;
+  const label=workSourceName(source);
+  return `<button class="projectChip" ${workSourceAction(source)} title="${esc(label)}">
+   ${projectIcon(id,source.name,19,true)}<span class="cut">${esc(label)}</span>
+   <span class="num">${source.items.length} 个会话</span>${icon('right','sm')}</button>`;
+ }).join('');
+ return `<div class="row projectLinks"><span class="small muted">关联的 Codex 项目</span>${buttons}</div>`;
+}
+function workPreview(chosen,q){
+ if(!chosen||view!=='board'||local.workError)return '';
+ const related=sourceProjects(chosen.id);
+ const tasks=work.tasks.filter(t=>(t.codexProjectId===chosen.id||t.threadIds.some(id=>local.byId.get(id)?.projectId===chosen.id))&&
+   taskMatches(t,q)&&(!stage||dayLabel(t.updatedAt)==='今天')).sort(workByTime);
+ const real=chosen.id!=='unassigned';
+ if(!real&&!tasks.length)return '';
+ return `<div class="sectionHead">${icon('tasks')}<h2>我的跟进</h2>${tasks.length||''}
+  ${real?btn('new','新建跟进任务','tiny soft end','','plus')+ibtn('sourceMenu','more','项目操作',chosen.id):''}</div>`+
+   (related.length?`<div class="row projectLinks"><span class="small muted">关联的个人项目</span>${related.map(projectChip).join('')}</div>`:'')+
+   workRows(tasks);
+}
+function sessionPreview(ids,action,key){
+ if(!ids.length)return '';
+ let latest;
+ for(const id of ids){
+  const thread=workIndex.threads.get(id);
+  if(thread&&(!latest||newestSession(thread,latest)<0))latest=thread;
+ }
+ const at=latest&&workTime(latest),title=latest?.title||'关联会话暂不可用';
+ return `<button class="workLatest" ${actions(action,key)} title="${esc(title)} · 查看全部 ${ids.length} 个关联会话">
+  <span class="row">${icon('chat','sm')}${at?'最新会话':'关联会话'}${at?time(at):''}
+   <span class="row allSessions">${ids.some(unreadSession)?dots:''}全部 ${ids.length}${icon('right','sm')}</span>
+  </span>
+  <span class="cut">${esc(title)}</span>
+  ${latest&&ids.some(workDeviceId)?`<span class="cut workDevice ${latest.device?'':'here'}">${esc(workOrigin(latest.id))}</span>`:''}
+ </button>`;
+}
+function workCard(t){
+ const p=personalProject(t.projectId),source=sourceName(t);
+ const label=p?.name||source||'个人任务',note=t.log.at(-1)?.text||t.notes;
+ return `<div class="card workCard" data-task="${t.id}">
+   <button class="workOpen" ${actions('workDetail',t.id)}>
+    <span class="row cardtop">${p?projectIcon(p.id,p.name,18):icon(source?'monitor':'tasks','sm')}<span class="cut">${esc(label)}</span>${time(t.updatedAt)}</span>
+    <strong class="clamp wrap">${esc(t.title)}</strong>
+    ${note?`<span class="summary clamp">${esc(note)}</span>`:''}
+   </button>
+   ${sessionPreview(taskSessionIds(t),'workSessions',t.id)}
+   <div class="row source">
+    <button class="statusPick" ${actions('workStatus',t.id)} aria-label="更改状态 · ${esc(t.title)}">${workIcon(t.status,15)}${workStates[t.status]}${icon('down','sm')}</button>
+    <span class="end"></span>${workDue(t)}
+   </div>
+  </div>`;
+}
+function workThreadRow(t){
+ if(!t.device)return realThread(t,true,true);
+ const {device,remote}=t,name=workGroupName(t),origin=workOrigin(t.id);
+ return `<div class="realThread workRemote">
+  <button class="realOpen" ${actions('remoteDetail',remoteKey(device,remote))} title="${esc(origin+' · '+name+' · '+t.title)}">
+   ${projectIcon(t.projectId||t.id,name,23,true)}<span class="projectLabel cut">${esc(name)}<span class="cut workDevice">${esc(origin)}</span></span>
+   <span class="realTitle clamp">${esc(t.title)}</span>
+   <span class="row">${remoteBadge(remoteStatus(device,remote),remoteStates)}${remoteTime(remote.updatedAt)}
+    <span class="jump">查看详情${icon('right')}</span>
+   </span>
+  </button>
+ </div>`;
+}
+function linkedSessions(ids,q=''){
+ const threads=ids.map(id=>workIndex.threads.get(id)).filter(t=>t&&workMatches(q,t.id,t))
+  .sort((a,b)=>workPriority(a)-workPriority(b)||byWorkTime(a,b));
+ const missing=q?0:ids.length-threads.length;
+ return (threads.length?`<div class="recents realRowList">${threads.map(workThreadRow).join('')}</div>`:'')+
+   (missing?`<p class="muted small missing">${missing} 个会话暂不可用，已保留关联。</p>`:'');
+}
+function projectOverview(list,q,compact){
+ const projects=work.projects.filter(p=>matchesQuery(q,p.name)||list.some(t=>t.projectId===p.id)||
+  sources(p).some(id=>workMatches(q,id,workIndex.projects.get(id)))||
+  sessionIds(p).some(id=>workMatches(q,id,workIndex.threads.get(id))));
+ if(compact&&!projects.length)return '';
+ const shown=compact&&!q?projects.slice(0,3):projects;
+ const rows=shown.map(p=>{
+  const tasks=list.filter(t=>t.projectId===p.id);
+  const n=tasks.filter(t=>t.status==='done').length;
+  const ids=sessionIds(p);
+  return `<section class="panel personalPanel">
+   <button class="panelTop" ${actions('scope','w:'+p.id)}>${projectIcon(p.id,p.name,27)}<span class="cut">${esc(p.name)}</span>${icon('right','sm end')}</button>
+   <div class="totals">已完成 ${n} / ${tasks.length} 项 <span>·</span> ${sources(p).length?sources(p).length+' 个 Codex 项目':ids.length+' 个关联会话'}</div>
+   ${tasks.length?`<div class="progress"><div style="width:${100*n/tasks.length}%;--tone:var(--brand)"></div></div>`:''}
+   ${sessionPreview(ids,'projectSessions',p.id)}
+   ${compact?'':sourceChips(p)+tasks.slice(0,3).map(t=>`<div class="taskrow"><button ${actions('workDetail',t.id)}>${workIcon(t.status,15)}<span class="cut">${esc(t.title)}</span></button></div>`).join('')}
+  </section>`;
+ });
+ const more=compact?`<button class="linkbtn end" data-do="view" data-key="activity">查看全部 ${icon('right','sm')}</button>`:btn('newProject','新建项目','tiny end','','plus');
+ return `<div class="sectionHead">${icon('grid')}<h2>我的项目</h2>${projects.length}${more}</div>`+
+   (rows.length?`<div class="panels">${rows.join('')}</div>`:q?empty('没有匹配的项目'):empty('创建项目，集中跟进相关任务','newProject','新建项目'));
+}
+function codexUpdates(){
+ if(!local.projects.length)return '';
+ const items=local.threads.filter(active).sort(byPriority);
+ if(!items.length)return '';
+ return `<div class="sectionHead">${icon('pulse')}<h2>Codex 新动态</h2>${items.length}
+  <button class="linkbtn end" data-do="scope" data-key="all">Codex 总览 ${icon('right','sm')}</button></div>
+  <div class="recents realRowList">${items.slice(0,3).map(t=>realThread(t,true)).join('')}</div>`;
+}
+function personalRender(p,q){
+ if(local.workError){
+  chips([]);surface.innerHTML=empty(local.workError,'refresh','重新读取');return;
+ }
+ const list=work.tasks.filter(t=>(!p||t.projectId===p.id)&&(!stage||t.status===stage)&&taskMatches(t,q)).sort(workByTime);
+ chips([...(stage?[['stage',workStates[stage]]]:[]),...(q?[['query',query]]:[])]);
+ $('[data-do=filter]').classList.toggle('accent',!!stage);
+ if(view==='activity'&&!p){surface.innerHTML=projectOverview(list,q,false);return}
+ const ids=p?sessionIds(p):[];
+ const today=stamp(Date.now(),'date');
+ const overdue=list.filter(t=>t.status!=='done'&&t.due&&t.due<today).length;
+ const actionsBar=p?`<div class="sectionHead">
+   <button class="linkbtn" data-do="scope" data-key="mine">${icon('board')}任务总览</button>
+   ${btn('editProject','编辑项目','tiny end',p.id,'pencil')} ${btn('linkSessions','关联项目','tiny soft',p.id,'plus')}
+  </div>`+sourceChips(p):`<div class="sectionHead"><h2>${list.length} 项任务</h2><span>·</span>已完成 ${list.filter(t=>t.status==='done').length} 项
+   ${overdue?`<span class="danger">逾期 ${overdue} 项</span>`:''}${btn('newProject','新建项目','tiny end','','plus')}</div>`;
+ const sessions=p&&!stage?linkedSessions(ids,q):'';
+ if(view==='activity'){
+  surface.innerHTML=actionsBar+(sessions||(q?empty('没有匹配的关联会话'):ids.length||sources(p).length?'<p class="muted missing">暂无可见会话，项目下的新会话会自动显示在这里。</p>':empty('选择 Codex 项目，自动汇总会话','linkSessions','关联项目')));
+  return;
+ }
+ const tasks=list.length||(!stage&&!q)?laneBoard(list,workStates,t=>t.status,workIcon,workCard):'';
+ const projects=!p&&!stage?projectOverview(list,q,true):'';
+ surface.innerHTML=actionsBar+(tasks||sessions||projects?'':empty('没有匹配的任务'))+tasks+projects+
+  (sessions?`<div class="sectionHead">${icon('chat')}<h2>关联的 Codex 会话</h2><button class="linkbtn end" data-do="view" data-key="activity">查看全部 ${ids.length} ${icon('right','sm')}</button></div>`+sessions:'')+
+  (!p&&!stage&&!q?codexUpdates():'');
+}
+
+function chooseOption(value,label,selected,disabled=false){
+ return `<option value="${esc(value)}"${value===selected?' selected':''}${disabled?' disabled':''}>${esc(label)}</option>`;
+}
+function projectOptions(projects,id,blank){
+ return chooseOption('',blank,id)+projects.map(p=>chooseOption(p.id,p.name,id)).join('')+
+   (id&&!projects.some(p=>p.id===id)?chooseOption(id,'原项目暂不可用',id):'');
+}
+function statusField(status){
+ return `<label class="fieldLabel">任务状态<select class="field" name="status">${Object.entries(workStates).map(([id,name])=>chooseOption(id,name,status)).join('')}</select></label>`;
+}
+function workFilters(kind){
+ const label=kind==='project'?'项目':'会话';
+ return `<div class="row workFilters">
+  <label class="row field projectSearch">${icon('search','sm')}<input id="${kind}Query" type="search" placeholder="搜索${label}或设备" aria-label="搜索要关联的${label}或设备" autocomplete="off"></label>
+  <label hidden><select class="field" id="${kind}Source" aria-label="筛选${label}来源"></select></label>
+ </div>
+ <p class="small" hidden>远端目录暂不可用，已有的远端关联可保留或移除。</p>
+ <div id="${kind}Options"></div>`;
+}
+function sessionPicker(ids,expanded=false){
+ return `<details class="sessionPicker" ${expanded?'open':''}>
+  <summary>单独关联会话（可选）<span class="tag" id="selectedCount">已选 ${ids.length}</span></summary>
+  ${workFilters('session')}
+ </details>`;
+}
+function setupPicker(form,kind,chosen,onChange){
+ const project=kind==='project',label=project?'项目':'会话',original=new Set(chosen);
+ const input=$('#'+kind+'Query'),filter=$('#'+kind+'Source'),box=$('#'+kind+'Options');
+ const picker=input.closest('details'),count=$(project?'#sourceCount':'#selectedCount');
+ function refresh(keep=false){
+  if(picker&&!picker.open)return;
+  const devices=new Map([...workIndex.devices].map(([key,d])=>[key,d.name]));
+  for(const id of chosen){
+   const key=workDeviceId(id);
+   if(key&&!devices.has(key))devices.set(key,missingDevice(key));
+  }
+  const options=chooseOption('','全部来源')+chooseOption('local','本机 Codex')+chooseOption('remote','所有远端')+
+   `<optgroup label="远端设备">${[...devices].map(([id,name])=>chooseOption(id,name)).join('')}</optgroup>`;
+  if(options!==filter.optionsHTML){
+   const value=filter.value;
+   filter.innerHTML=filter.optionsHTML=options;
+   filter.value=devices.size&&(devices.has(value)||['local','remote'].includes(value))?value:'';
+  }
+  filter.parentElement.hidden=!devices.size;
+  box.previousElementSibling.hidden=!remote.warning;
+  const q=input.value.trim().toLowerCase(),source=form.elements.codexProjectId?.value;
+  const index=project?workIndex.projects:workIndex.threads,others=[...index.values()].filter(t=>!chosen.has(t.id));
+  if(!project)others.sort((a,b)=>(source&&Number(b.projectId===source)-Number(a.projectId===source))||byWorkTime(a,b));
+  const rows=[...chosen,...others.map(t=>t.id)].map(id=>{
+   const item=index.get(id),key=workDeviceId(id),filterKey=filter.value;
+   if(filterKey&&filterKey!==(key||'local')&&!(filterKey==='remote'&&key))return '';
+   const summary=!project&&item&&!item.device?linked(item)?.head?.summary:'';
+   if(!workMatches(q,id,item)&&!matchesQuery(q,summary))return '';
+   const name=item?(project?item.name:item.title):'原'+label+'暂不可用';
+   const at=!project&&item&&workTime(item);
+   const hint=!item?'已保留关联 · '+id.slice(-6):project?(item.group?.source==='directory'?'按目录推断':''):
+     [workGroupName(item),at?stamp(at):item.device?'时间未知':'暂无回复',summary].filter(Boolean).join(' · ');
+   const origin=workOrigin(id),disabled=key&&remote.warning&&!chosen.has(id)&&!original.has(id);
+   return `<label class="row sessionCheck" title="${esc([name,origin,hint].filter(Boolean).join(' · '))}">
+    <input type="checkbox" value="${esc(id)}" ${chosen.has(id)?'checked':''} ${disabled?'disabled':''}>
+    ${project&&item?projectIcon(id,name,23,true):''}
+    <span class="grow"><strong class="cut">${esc(name)}</strong>
+     <span class="muted small cut"><span class="${key?'workDevice':''}">${esc(origin)}</span>${hint?' · '+esc(hint):''}</span>
+    </span>
+    ${project&&item?`<span class="small muted">${item.items.length} 个会话</span>`:''}</label>`;
+  }).join('');
+  const html=rows||`<p class="small">${q||filter.value?'没有匹配的'+label:'暂无可关联的 Codex '+label}</p>`;
+  if(!keep)box.scrollTop=0;
+  if(html===box.rowsHTML)return;
+  const scroll=box.scrollTop,focus=box.contains(document.activeElement)&&document.activeElement.value;
+  box.innerHTML=box.rowsHTML=html;
+  box.scrollTop=scroll;
+  if(focus)(box.querySelector(`[value="${CSS.escape(focus)}"]`)||input).focus({preventScroll:true});
+ }
+ if(picker)picker.ontoggle=()=>refresh();
+ filter.onchange=input.oninput=()=>refresh();
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)e.preventDefault()};
+ form.addEventListener('workrefresh',()=>refresh(true));
+ if(form.elements.codexProjectId)form.elements.codexProjectId.onchange=()=>refresh();
+ box.onchange=({target})=>{
+  if(!project&&target.checked&&chosen.size>=100){
+   target.checked=false;
+   return error('最多可单独关联 100 个会话。');
+  }
+  if(target.checked)chosen.add(target.value);else chosen.delete(target.value);
+  count.textContent='已选 '+chosen.size;
+  if(!target.checked&&workDeviceId(target.value)&&remote.warning&&!original.has(target.value))target.disabled=true;
+  onChange?.();
+ };
+ refresh();
+}
+function taskFields(t){
+ const {id,title,projectId,codexProjectId,threadIds,status,due,notes}=t;
+ return {op:'task',id,title,projectId,codexProjectId,threadIds,status,due,notes,entry:''};
+}
+function unavailableWorkLink(change){
+ if(!change.threadIds)return false;
+ const project=change.op==='project',old=project?personalProject(change.id):personalTask(change.id);
+ const previous=project?sources(old):change.linkNewProject?[]:[old?.codexProjectId];
+ const next=project?sources(change):[change.codexProjectId];
+ return change.threadIds.some(id=>workDeviceId(id)&&!old?.threadIds.includes(id)&&(remote.warning||!workIndex.threads.has(id)))||
+   next.some(id=>workDeviceId(id)&&!previous.includes(id)&&(remote.warning||!workIndex.projects.has(id)));
+}
+async function saveWork(change,revision,success){
+ if(local.saving||local.workError)return error(local.workError||'正在保存…');
+ if(unavailableWorkLink(change))return error('新增的远端项目或会话暂不可用，请取消该选择或等待远端目录恢复后再保存。');
+ const form=$('#workForm');
+ local.saving=true;
+ try{
+  const result=await requestLocal('work',{...change,revision});
+  if(result.work.revision>=work.revision)work=result.work;
+  if(form===$('#workForm')&&(form||!dialog)){
+   closeModal();
+   success(result.id);
+  }else render();
+ }catch(err){
+  if(err.status===409)syncLocal();
+  if(form&&form===$('#workForm'))error(err.message);else toast(err.message);
+ }finally{local.saving=false}
+}
+function workForm(title,body,submit,build,success,ids,drawer=false){
+ const revision=work.revision;
+ openModal('work',title,`<form id="workForm" data-revision="${revision}">
+  ${body}${problem}
+  <div class="row actions"><button type="button" class="btn end" data-do="close">取消</button><button class="btn primary" type="submit">${submit}</button></div>
+ </form>`,drawer);
+ const form=$('#workForm');
+ const chosen=ids?new Set(ids):null;
+ if(chosen)setupPicker(form,'session',chosen);
+ form.oninput=e=>{if(!e.target.closest('.workFilters'))form.dataset.dirty='1'};
+ form.onsubmit=e=>{
+  e.preventDefault();
+  const fields=Object.fromEntries(new FormData(form));
+  if(chosen)fields.threadIds=[...chosen];
+  const change=build(fields);
+  if(change)saveWork(change,revision,success);
+ };
+ return form;
+}
+function projectPicker(selected){
+ return `<div class="projectPicker">
+  <div class="row"><strong>关联 Codex 项目</strong><span class="tag" id="sourceCount">已选 ${selected.size}</span></div>
+  <p class="small">可跨设备多选。已有和后续新增的会话都会自动显示。</p>
+  ${workFilters('project')}
+ </div>`;
+}
+function editPersonalProject(p,{linksOnly=false,source}={}){
+ const ids=p?.threadIds||[],selected=new Set(source?[source.id]:sources(p));
+ const suggested=()=>[...workIndex.projects.get([...selected][0])?.name||''].slice(0,80).join('');
+ const heading=p?(linksOnly?'关联 Codex 项目':'编辑项目'):source?'新建关联项目':'新建项目';
+ const form=workForm(heading,`
+  ${linksOnly?`<h3 class="wrap">${esc(p.name)}</h3>`:`<label class="fieldLabel">项目名称<input class="field" name="name" placeholder="例如，产品发布" value="${esc(p?.name??suggested())}" maxlength="80" required autocomplete="off"></label>`}
+  ${projectPicker(selected)}
+  ${sessionPicker(ids)}
+  ${p&&!linksOnly?`<button type="button" class="linkbtn danger" ${actions('deleteProject',p.id)}>删除项目</button>`:''}`,
+  p?'保存更改':'创建项目',fields=>({op:'project',id:p?.id,name:p?.name,...fields,codexProjectIds:[...selected]}),
+  id=>{activate('w:'+id);toast(p?'项目已更新':'项目已创建')},ids);
+ const name=form.elements.namedItem('name');
+ let automatic=!p;
+ if(name){
+  name.oninput=()=>{automatic=!name.value.trim()};
+  name.focus();if(source)name.select();
+ }
+ setupPicker(form,'project',selected,()=>{
+  if(automatic&&name)name.value=suggested();
+ });
+}
+function linkToProject(item,whole=false){
+ const projects=work.projects.filter(p=>!(whole?sources(p):p.threadIds).includes(item.id));
+ const form=workForm('关联到我的项目',`<h3 class="wrap">${esc(whole?item.name:item.title)}</h3>
+  ${item.device?`<p class="small">${esc(workOrigin(item.id))}</p>`:''}
+  ${whole?'<p class="small tip">这个 Codex 项目中已有和新增的会话都会自动显示在所选项目下。</p>':''}
+  <label class="fieldLabel segment">我的项目<select name="projectId" class="field">${projectOptions(projects,projects[0]?.id,'＋ 新建项目')}</select></label>
+  <label class="fieldLabel" id="newName">项目名称<input name="name" class="field" maxlength="80" placeholder="输入新项目名称" autocomplete="off"></label>`,
+  '确认关联',({projectId,name})=>{
+   const p=projects.find(p=>p.id===projectId);
+   const threadIds=p?.threadIds||[],codexProjectIds=sources(p);
+   return {op:'project',id:p?.id,name:p?.name||name,threadIds:whole?threadIds:[...threadIds,item.id],
+    codexProjectIds:whole?[...codexProjectIds,item.id]:codexProjectIds};
+  },id=>{activate('w:'+id);toast(whole?'已关联 Codex 项目':'会话已关联到项目')});
+ const select=form.elements.projectId;
+ select.onchange=()=>{$('#newName').hidden=!!select.value;form.elements.namedItem('name').required=!select.value};
+ select.onchange();
+}
+function workProjectOptions(value,original){
+ const options=[...workIndex.projects.values()].map(p=>{
+  const label=workSourceName(p)+(p.group?.source==='directory'?' · 按目录推断':'');
+  const disabled=p.device&&remote.warning&&p.id!==original&&p.id!==value;
+  return chooseOption(p.id,label,value,disabled);
+ });
+ if(value&&!workIndex.projects.has(value))options.unshift(chooseOption(value,'原项目暂不可用 · '+workOrigin(value),value));
+ return chooseOption('','不关联',value)+options.join('');
+}
+function editWorkTask(t,{status=t?.status||'todo',thread,entry='',fromProject}={}){
+ const from=fromProject?.id||thread?.projectId||(scope.startsWith('p:')?scope.slice(2):'');
+ const source=t?.codexProjectId??(from==='unassigned'?'':from);
+ const matches=source?sourceProjects(source):[];
+ const projectId=t?.projectId??(!fromProject&&scope.startsWith('w:')?scope.slice(2):matches.length===1?matches[0].id:'');
+ const ids=t?.threadIds||(thread?[thread.id]:[]);
+ const heading=t?'编辑任务':source||thread?'新建跟进任务':'新建任务';
+ const form=workForm(heading,`
+  <label class="fieldLabel">任务名称<input class="field" name="title" value="${esc(t?.title??[...thread?.title||''].slice(0,160).join(''))}" placeholder="接下来要做什么？" required maxlength="160" autocomplete="off"></label>
+  <div class="workFields">
+   <label class="fieldLabel">我的项目<select name="projectId" class="field">${projectOptions(work.projects,projectId,'不归入项目')}<option value="create">＋ 新建项目</option></select></label>
+   ${statusField(status)}
+   <label class="fieldLabel" id="inlineProject" hidden>新项目名称<input class="field" name="newProjectName" maxlength="80" required disabled autocomplete="off"></label>
+   <label class="fieldLabel">截止日期（选填）<input class="field" type="date" name="due" value="${t?.due||''}" max="9999-12-31"></label>
+   <label class="fieldLabel">Codex 项目<select name="codexProjectId" class="field">${workProjectOptions(source,t?.codexProjectId)}</select></label>
+  </div>
+  <p id="workSourceHint" class="small" hidden></p>
+  <label class="row inlineLink" hidden><input type="checkbox" name="linkNewProject" checked disabled>新建的个人项目同时关联整个 Codex 项目</label>
+  <label class="fieldLabel">备注<textarea name="notes" class="field" placeholder="工作内容、要求或下一步（选填）" maxlength="4000">${esc(t?.notes)}</textarea></label>
+  ${entry?`<label class="fieldLabel">本次进展<textarea class="field" name="entry" maxlength="2000">${esc(entry)}</textarea></label>`:''}
+  ${sessionPicker(ids)}
+  <p class="small tip">任务只保存在本机。关联会话有新回复时，任务状态保持不变。</p>
+  ${t?`<button type="button" class="linkbtn danger" ${actions('deleteTask',t.id)}>删除任务</button>`:''}`,
+  t?'保存更改':'创建任务',fields=>{
+   if(fields.linkNewProject)fields.linkNewProject=true;
+   return {op:'task',id:t?.id,entry:'',...fields,projectId:fields.projectId==='create'?'':fields.projectId};
+  },id=>{
+   if(!t){
+    const task=personalTask(id);
+    activate(task?.projectId?'w:'+task.projectId:'mine');
+   }else render();
+   toast(t?'任务已更新':'任务已创建',id,'查看','workDetail');
+  },ids);
+ const fields=form.elements;
+ function updateNewProject(){
+  const creating=fields.projectId.value==='create';
+  const source=fields.codexProjectId.value,project=workIndex.projects.get(source),link=fields.linkNewProject;
+  const remoteSource=workDeviceId(source),available=project&&!(remoteSource&&remote.warning);
+  fields.codexProjectId.title=fields.codexProjectId.selectedOptions[0]?.textContent||'';
+  $('#inlineProject').hidden=fields.newProjectName.disabled=!creating;
+  const show=creating&&!!source;
+  if(show&&!available&&link.parentElement.hidden)link.checked=false;
+  link.parentElement.hidden=!show;
+  link.disabled=!show||(!available&&!link.checked);
+  const hint=$('#workSourceHint');
+  hint.hidden=!remoteSource&&!remote.warning&&!(show&&!available);
+  hint.textContent=show&&!available?'来源暂不可用，无法同时关联新建的个人项目。':
+   remoteSource?workOrigin(source)+' · '+(available?project.items.length+' 个会话，新增会话会自动显示。':'来源暂不可用，已保存的关联会保留。'):
+   '远端目录暂不可用，暂时无法新增远端关联。';
+ }
+ fields.projectId.onchange=()=>{
+  updateNewProject();
+  if(!fields.newProjectName.disabled)fields.newProjectName.focus();
+ };
+ fields.codexProjectId.addEventListener('change',updateNewProject);
+ fields.linkNewProject.onchange=updateNewProject;
+ form.addEventListener('workrefresh',()=>{
+  const select=fields.codexProjectId,html=workProjectOptions(select.value,t?.codexProjectId);
+  if(html!==select.optionsHTML)select.innerHTML=select.optionsHTML=html;
+  updateNewProject();
+ });
+ updateNewProject();
+ form.elements.title.select();
+ form.elements.title.focus();
+}
+function deleteWork(op,id){
+ const project=op==='deleteProject',item=project?personalProject(id):personalTask(id);
+ const label=project?'删除项目':'删除任务';
+ workForm(label+'？',`<h3 class="wrap">${esc(item.name||item.title)}</h3>
+  <p class="tip">${project?'项目下的任务会保留在「任务总览」，该项目与 Codex 项目和会话的直接关联将解除。':'任务和进展记录将一并删除。'}Codex 中的内容不受影响。</p>`,
+  '确认删除',()=>({op,id}),()=>{if(project)activate('mine');else render();toast(project?'项目已删除，任务已保留':'任务已删除')});
+}
+function workDetail(t,showSessions=false){
+ const p=personalProject(t.projectId);
+ const history=t.log.slice().reverse().map(e=>`<div class="entry"><div class="meta">${stamp(e.at)}</div><p class="eventText">${esc(e.text)}</p></div>`).join('');
+ const form=workForm('任务详情',`
+  <div class="row">
+   ${p?`<button class="row grow" type="button" ${actions('scope','w:'+p.id)}>${projectIcon(p.id,p.name)}<span class="cut">${esc(p.name)}</span>${icon('right','sm')}</button>`:'<span class="tag">个人任务</span>'}
+   ${workDue(t)}
+   <button class="btn tiny end" type="button" ${actions('editWork',t.id)}>${icon('pencil','sm')}编辑任务</button>
+  </div>
+  <h2 class="taskTitle wrap">${esc(t.title)}</h2>
+  ${t.notes?`<p class="tip eventText">${esc(t.notes)}</p>`:''}
+  <div class="segment">${statusField(t.status)}
+   <label class="fieldLabel">记录进展<textarea class="field" name="entry" maxlength="2000" placeholder="做了什么，下一步是什么？"></textarea></label>
+  </div>`,'保存进展',fields=>{
+   if(!fields.entry.trim()&&fields.status===t.status)return error('请先填写进展或更改任务状态。');
+   return {...taskFields(t),...fields};
+  },()=>{render();toast('进展已保存',t.id,'查看','workDetail')},null,true);
+ form.insertAdjacentHTML('afterend',`
+  <div id="workSessions" data-task="${t.id}"></div>
+  <div class="segment"><h3>进展记录</h3><div class="timeline">${history}<div class="entry"><div class="meta">${stamp(t.createdAt)}</div><p>创建任务</p></div></div></div>`);
+ refreshWorkSessions();
+ if(showSessions){
+  $('#workSessions h3')?.focus({preventScroll:true});
+  $('#workSessions').scrollIntoView({block:'start'});
+ }
+}
+function refreshWorkSessions(){
+ const box=$('#workSessions'),t=personalTask(box.dataset.task);
+ if(!t){box.textContent='任务已被移除，请重新打开看板。';return}
+ const ids=taskSessionIds(t),source=workIndex.projects.get(t.codexProjectId);
+ const threads=ids.map(id=>workIndex.threads.get(id)).filter(Boolean).sort(newestSession);
+ const missing=ids.length-threads.length;
+ const html=ids.length||t.codexProjectId?`<div class="segment">
+  <h3 tabindex="-1">关联会话 <span class="tag">${ids.length}</span></h3>
+  ${source?`<button class="sessionChoice" ${workSourceAction(source)}>${projectIcon(source.id,source.name,22,true)}<span class="cut">${esc(workSourceName(source))}</span>${icon('right','sm')}</button>`:t.codexProjectId?`<p class="small">原 Codex 项目暂不可用 · ${esc(workOrigin(t.codexProjectId))}</p>`:''}
+  <div class="sessionList">${threads.map(threadLink).join('')}</div>
+  ${missing?`<p class="muted small">${missing} 个会话暂不可用，已保留关联。</p>`:''}
+ </div>`:'';
+ if(box.sessionHTML===html)return;
+ box.sessionHTML=html;
+ const scroll=box.querySelector('.sessionList')?.scrollTop;
+ const focus=box.contains(document.activeElement)?document.activeElement:null;
+ box.innerHTML=html;
+ if(scroll&&threads.length)box.querySelector('.sessionList').scrollTop=scroll;
+ if(focus){
+  const button=focus.dataset.key&&box.querySelector(`[data-key="${CSS.escape(focus.dataset.key)}"]`);
+  (button||box.querySelector('h3'))?.focus({preventScroll:true});
+ }
+}
+function threadLink(t){
+ const at=workTime(t),origin=workOrigin(t.id)+' · '+workGroupName(t);
+ const action=t.device?actions('remoteDetail',remoteKey(t.device,t.remote)):actions('realDetail',t.id);
+ const status=t.device?remoteBadge(remoteStatus(t.device,t.remote),remoteStates):statusLabel(t,'statusLabel');
+ return `<button class="sessionChoice" ${action} title="${esc(t.title+' · '+origin)}">
+  ${icon(t.device?'monitor':'chat')}<span class="grow"><span class="cut">${esc(t.title)}</span>
+   <span class="row muted small"><span class="cut">${esc(origin)}</span>${at?time(at):''}</span>
+  </span>${status}${icon('right','sm')}</button>`;
+}
+function threadWork(id){
+ if(local.workError)return '';
+ const source=workIndex.threads.get(id)?.projectId;
+ const direct=p=>sources(p).includes(source)||p.threadIds.includes(id);
+ const related=new Set(work.projects.filter(direct).map(p=>p.id));
+ const tasks=work.tasks.filter(t=>t.threadIds.includes(id)||(source&&t.codexProjectId===source)||related.has(t.projectId));
+ const projects=work.projects.filter(p=>related.has(p.id)||tasks.some(t=>t.projectId===p.id));
+ return `<div class="segment"><h3>我的工作</h3>
+  ${projects.map(p=>`<button class="sessionChoice" ${actions('scope','w:'+p.id)}>${projectIcon(p.id,p.name)}<span class="cut">${esc(p.name)}</span>${icon('right','sm')}</button>`).join('')}
+  ${workRows(tasks)}
+  ${workDeviceId(id)&&remote.warning?'<p class="small">远端目录暂不可用，暂时无法新增关联。</p>':
+    `<div class="row workLinks">${btn('linkProject','关联到项目','soft',id,'grid')}${btn('fromThread','新建跟进任务','',id,'plus')}</div>`}
+ </div>`;
+}
+
+function numberOptions(id){
+ const enabled=local.numbering?.active.includes(id);
+ const toggle=`<span class="numberState${enabled?' on':''}" aria-hidden="true"></span>`;
+ const command=(op,label,i,extra='')=>`<button class="option" ${actions('numberProject',id)} data-op="${op}">${icon(i)}${label}${extra}</button>`;
+ return command(enabled?'disable':'enable',enabled?'关闭自动编号':'开启自动编号','hash',toggle)+
+  command('backfill','历史会话补号','numbered')+command('restore','恢复原名','restore');
+}
+function numberPreview(plan,restore){
+ const {changes,skipped,enabled}=plan;
+ const label=restore?'恢复原名':'补号';
+ const summary=restore?'只恢复由 Parallel 加过编号且标题未被手动修改的会话。':'按创建时间从早到晚分配可用编号，保留已有编号。';
+ const note=restore&&enabled&&changes.length?'确认恢复后会关闭此项目的自动编号。':'';
+ const count=changes.length?`将修改 ${changes.length} 个 Codex 会话标题${skipped?'，跳过 '+skipped+' 个':''}。`:
+   `本项目没有可${label}的会话。`;
+ const list=changes.map(t=>`<div class="numberPair" title="创建于 ${stamp(t.createdAt)}"><span>${esc(t.before)}</span>${icon('right','sm')}<strong>${esc(t.after)}</strong></div>`).join('');
+ return `<p>${count}</p>${list?`<div class="numberPreview" tabindex="0"><div class="numberPair head"><span>当前标题</span><span></span><span>${restore?'恢复后':'补号后'}</span></div>${list}</div>`:''}
+  <p class="small">${summary}${note}</p>`;
+}
+async function numberDialog(id,op){
+ const project=local.byProject.get(id);
+ if(!project||id==='unassigned')return toast('请重新选择 Codex 项目');
+ if(local.numberBusy)return toast('正在更新会话编号，请稍候');
+ const restore=op==='restore',batch=restore||op==='backfill';
+ const title={enable:'开启自动编号',disable:'关闭自动编号',backfill:'历史会话补号',restore:'恢复原名'}[op];
+ openModal('numbering',title,`<div class="row numberProject">${projectIcon(id,project.name,23,true)}
+  <strong class="wrap">${esc(project.name)}</strong></div>
+  <div id="numberPlan" aria-live="polite"><p class="small">正在核对本机会话…</p></div>${problem}
+  <div class="row actions">${btn('close','取消','end')}<button class="btn primary" id="numberConfirm" hidden></button></div>`);
+ const panel=$('#numberPlan'),confirm=$('#numberConfirm'),cancel=confirm.previousElementSibling;
+ const payload={projectId:id,op};
+ function retry(err){
+  if(!panel.isConnected)return toast(err.message);
+  error(err.message);
+  confirm.hidden=false;confirm.disabled=false;confirm.textContent=batch?'重新预览':'再试一次';
+  confirm.onclick=()=>numberDialog(id,op);
+ }
+ if(batch){
+  let plan;
+  try{plan=await requestLocal('numbering',payload)}catch(err){return retry(err)}
+  if(!panel.isConnected)return;
+  panel.innerHTML=numberPreview(plan,restore);
+  if(!plan.changes.length){cancel.textContent='知道了';return}
+  payload.token=plan.token;
+  confirm.textContent=restore?'确认恢复':'确认补号';
+ }else{
+  panel.innerHTML=op==='enable'?`<p>仅为开启后新建的会话添加编号，直接更新 Codex 侧边栏中的标题。</p>
+    <div class="numberInfo"><div class="row"><span>首版设计</span>${icon('right','sm')}<strong>01 首版设计</strong></div>
+     <p class="small">每个项目单独计数，按创建顺序递增，跳过已占用的编号。</p></div>
+    <p class="small">Parallel 运行时自动编号。退出期间新建的会话，下次打开时会补上。如需从最早的会话开始排序，请先为历史会话补号。</p>`:
+   '<p>此项目将停止自动编号。已有标题和编号记录会保留，其他项目不受影响。</p>';
+  confirm.textContent=op==='enable'?'确认开启':'确认关闭';
+ }
+ confirm.hidden=false;
+ confirm.onclick=async()=>{
+  if(local.numberBusy)return;
+  local.numberBusy=true;
+  confirm.disabled=true;confirm.textContent='正在更新…';cancel.textContent='关闭';
+  try{
+   const result=await requestLocal('numbering',payload);
+   const state=local.numbering;
+   if(state){
+    state.active=state.active.filter(pid=>pid!==id);
+    if(result.enabled)state.active.push(id);
+   }
+   if(panel.isConnected)closeModal();
+   const message=batch?`已${restore?'恢复':'补号'} ${result.applied} 个会话`:
+    `${project.name} 已${result.enabled?'开启':'关闭'}自动编号`;
+   if(result.failed){
+    const warning=`${message}，另有 ${result.failed} 个未确认。请核对 Codex 标题后重新预览。`;
+    if(!dialog)openModal('numberResult','部分标题未能确认',`<p>${esc(warning)}</p><div class="row actions">${btn('close','知道了','primary end')}</div>`);
+    else toast(warning);
+   }else toast(message+(batch?'，Codex 侧边栏可能稍后刷新':''));
+  }catch(err){retry(err)}
+  finally{
+   local.numberBusy=false;
+   local.etag='';
+   syncLocal();
+  }
+ };
+}
+
+function showSourceMenu(el,id,point){
+ const p=local.byProject.get(id);
+ if(!p||id==='unassigned')return;
+ const available=work.projects.some(item=>!sources(item).includes(id));
+ showMenu(el,`<div class="menuLabel row">${projectIcon(id,p.name,20,true)}<span class="cut">${esc(p.name)}</span></div>`+
+   option('sourceTask',id,'新建跟进任务',icon('tasks'))+
+   option('sourceProject',id,'新建关联项目',icon('plus'))+
+   (available?option('attachSource',id,'关联到已有项目',icon('grid')):
+    `<button class="option" disabled title="${work.projects.length?'所有个人项目已关联':'请先新建个人项目'}">${icon('grid')}关联到已有项目</button>`)+
+   divider+numberOptions(id),point);
+}
+function menuSource(el){
+ if(!live||dialog||!local.ready)return;
+ const button=el.closest('#nav [data-key^="p:"],.panelTop[data-key^="p:"],[data-do=sourceMenu],.projectChip[data-key^="p:"]');
+ if(!button)return;
+ const id=button.dataset.key.replace(/^p:/,'');
+ if(id!=='unassigned'&&local.byProject.has(id))return {button,id};
+}
+document.addEventListener('contextmenu',e=>{
+ const target=menuSource(e.target);
+ if(!target){hideMenu();return}
+ e.preventDefault();
+ showSourceMenu(target.button,target.id,e);
+});
+function moveWorkTask(t,status,revision){
+ if(t.status===status)return;
+ if(work.revision!==revision)return toast('任务已在其他窗口更改，请重新拖动');
+ saveWork({...taskFields(t),status},revision,()=>{
+  if(mobileLane)mobileLane=status;
+  render();toast('已改为'+workStates[status]);
+ });
+}
+let workDrag=null,skipWorkClick=false;
+function workTarget(x,y){
+ return document.elementFromPoint(x,y)?.closest('.board .lane[data-lane],#mobileLanes [data-do=lane][data-key]');
+}
+function positionWorkDrag(){
+ const d=workDrag;
+ const target=workTarget(d.x,d.y);
+ const status=target?.dataset.lane||target?.dataset.key;
+ const next=status&&status!==d.task.status?target:null;
+ if(d.target!==next){
+  d.target?.classList.remove('dropHere');
+  next?.classList.add('dropHere');
+  d.target=next;
+  const state=next?status:d.task.status;
+  d.ghost.querySelector('.statusPick').innerHTML=workIcon(state,15)+(next?'松开移到':'')+workStates[state];
+ }
+ d.ghost.style.transform=`translate3d(${d.x-d.dx}px,${d.y-d.dy}px,0)`;
+}
+function scrollWorkDrag(){
+ const d=workDrag,r=content.getBoundingClientRect();
+ if(d.x>=r.left&&d.x<=r.right&&d.y>=r.top&&d.y<=r.bottom){
+  const delta=Math.max(0,d.y-r.bottom+40)-Math.max(0,r.top+40-d.y);
+  if(delta){content.scrollTop+=delta/3;positionWorkDrag()}
+ }
+ d.frame=requestAnimationFrame(scrollWorkDrag);
+}
+function endWorkDrag(e){
+ const d=workDrag;
+ workDrag=null;
+ if(!d)return;
+ skipWorkClick=!!d.ghost||!e;
+ if(!d.ghost)return;
+ const target=e&&workTarget(e.clientX,e.clientY);
+ const status=target?.dataset.lane||target?.dataset.key;
+ cancelAnimationFrame(d.frame);
+ if(surface.hasPointerCapture(d.pointer))surface.releasePointerCapture(d.pointer);
+ d.ghost.remove();d.card.classList.remove('workOrigin');
+ d.target?.classList.remove('dropHere');
+ document.body.classList.remove('movingWork');
+ if(d.redraw)render();
+ if(workStates[status]&&scope===d.scope&&view==='board'&&!dialog&&!local.stopped){
+  moveWorkTask(d.task,status,d.revision);
+ }
+}
+document.addEventListener('pointerdown',e=>{
+ skipWorkClick=false;
+ if(!live||!e.isPrimary||e.button!==0||workDrag||stage||local.saving||local.workError)return;
+ const card=e.target.closest('.board .workCard');
+ if(!card||e.target.closest('.statusPick')||(e.pointerType==='touch'&&!e.target.closest('.cardtop')))return;
+ const task=personalTask(card.dataset.task);
+ if(task)workDrag={card,task,scope,revision:work.revision,pointer:e.pointerId,x:e.clientX,y:e.clientY};
+});
+document.addEventListener('pointermove',e=>{
+ const d=workDrag;
+ if(!d||d.pointer!==e.pointerId)return;
+ if(!d.card.isConnected||!(e.buttons&1))return endWorkDrag();
+ if(!d.ghost){
+  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;
+  surface.setPointerCapture(d.pointer);
+  hideMenu();
+  const r=d.card.getBoundingClientRect();
+  d.dx=d.x-r.left;d.dy=d.y-r.top;
+  d.ghost=d.card.cloneNode(true);
+  d.ghost.classList.add('workGhost');d.ghost.inert=true;
+  d.ghost.style.width=r.width+'px';
+  d.card.classList.add('workOrigin');
+  document.body.classList.add('movingWork');document.body.append(d.ghost);
+  d.frame=requestAnimationFrame(scrollWorkDrag);
+ }
+ d.x=e.clientX;d.y=e.clientY;
+ positionWorkDrag();
+});
+document.addEventListener('pointerup',e=>{if(workDrag?.pointer===e.pointerId)endWorkDrag(e)});
+document.addEventListener('pointercancel',e=>{if(workDrag?.pointer===e.pointerId)endWorkDrag()});
+surface.addEventListener('lostpointercapture',e=>{if(e.target===surface&&workDrag?.pointer===e.pointerId)endWorkDrag()});
+window.addEventListener('blur',()=>endWorkDrag());
+function workAction(act,k,el){
+ if(local.workError)return error(local.workError);
+ if(act==='workSource'){
+  const source=workIndex.projects.get(k);
+  if(!source?.device)return error('这个远端项目暂不可用。');
+  closeModal();
+  return activate('r:'+source.device.id,'board',source.group.id);
+ }
+ if(act==='projects')return activate('mine','activity');
+ if(act==='projectSessions')return activate('w:'+k,'activity');
+ if(act==='lane'){mobileLane=k;render();content.scrollTop=0;return}
+ if(act==='newProject')return editPersonalProject();
+ if(act==='new')return editWorkTask(null,{status:k||'todo'});
+ if(['sourceTask','sourceProject','attachSource'].includes(act)){
+  const source=local.byProject.get(k);
+  if(!source)return toast('这个 Codex 项目已移出当前列表');
+  if(act==='sourceTask')return editWorkTask(null,{fromProject:source});
+  if(act==='sourceProject')return editPersonalProject(null,{source});
+  return linkToProject(source,true);
+ }
+ if(act==='editProject'||act==='linkSessions'){
+  const p=personalProject(k||scope.slice(2));
+  if(p)return editPersonalProject(p,{linksOnly:act==='linkSessions'});
+ }else if(act==='linkProject'||act==='fromThread'){
+  const t=workIndex.threads.get(k);
+  if(t?.device&&remote.warning)return error('远端目录暂不可用，请稍后再试。');
+  if(t)return act==='linkProject'?linkToProject(t):editWorkTask(null,{thread:t});
+ }else if(act==='setWorkStatus'){
+  const t=personalTask(el.dataset.id);
+  if(t)return moveWorkTask(t,k,work.revision);
+ }else if(act==='deleteProject'||act==='deleteTask'){
+  const id=act==='deleteProject'?personalProject(k):personalTask(k);
+  if(id)return deleteWork(act,k);
+ }else{
+  const t=personalTask(k);
+  if(t){
+   if(act==='workDetail'||act==='workSessions')return workDetail(t,act==='workSessions');
+   if(act==='editWork')return editWorkTask(t,Object.fromEntries(new FormData($('#workForm'))));
+   if(act==='workStatus'){
+    showMenu(el,Object.entries(workStates).map(([status,name])=>option('setWorkStatus',status,name,workIcon(status),t.status===status)).join(''));
+    for(const button of menu.children)button.dataset.id=t.id;
+    return;
+   }
+  }
+ }
+ error('该记录已移出看板，请刷新后重试。');
+}
+const remoteConnection=d=>local.disconnected&&d.connection==='live'?'cached':d.connection;
+const remoteStatus=(d,t)=>remoteConnection(d)!=='live'&&['running','waiting'].includes(t.status)?'unknown':t.status;
+const remoteBadge=(state,labels)=>`<span class="remoteBadge" data-state="${state}">${labels[state]}</span>`;
+const remoteTime=t=>t?`<time title="${stamp(t)}" data-time="${t}">${since(t)}</time>`:'<span class="small muted">时间未知</span>';
+const remoteKey=(d,t)=>JSON.stringify([d.id,t.id]);
+
+function switchCodexSource(k){
+ if(!isCodexOverview(k))return;
+ const pickerFocused=document.activeElement?.id==='codexDevice';
+ closeModal();hideNav();
+ if(k!==scope)remote.group='';
+ scope=k;
+ if(isRemoteScope(k))view='board';
+ content.scrollTop=0;render();
+ if(pickerFocused)$('#codexDevice')?.focus({preventScroll:true});
+}
+function sourceBar(device){
+ if(!device?.groups.some(p=>p.id===remote.group))remote.group='';
+ const selected=isRemoteScope(scope)?'remote-codex':scope;
+ const button=(k,label,count=0)=>`<button ${actions('codexSource',k)} aria-pressed="${k===selected}">${label}${count?` <span class="num">${count}</span>`:''}</button>`;
+ return `<div class="sourceBar">
+  <nav class="sourceTabs" aria-label="Codex 来源">
+   ${button('all','全部来源')}${button('local-codex','本机 Codex')}${button('remote-codex','远端 Codex',remote.devices.length)}
+  </nav>
+  ${remote.devices.length?`<label class="sourceDevice"><select id="codexDevice" aria-label="筛选远端设备">
+   ${chooseOption('remote-codex',isRemoteScope(scope)?'所有远端设备':'选择远端设备…',scope.startsWith('r:')?scope:'remote-codex')}
+   ${remote.devices.map(d=>chooseOption('r:'+d.id,d.name,scope)).join('')}
+  </select>${icon('down','sm')}</label>`:''}
+  ${device?.groups.length>1?`<label class="sourceDevice"><select id="remoteProject" aria-label="筛选远端项目和目录">
+   ${chooseOption('','所有项目和目录',remote.group)}
+   ${device.groups.map(p=>chooseOption(p.id,p.name+' · '+p.items.length,remote.group)).join('')}
+  </select>${icon('down','sm')}</label>`:''}
+ </div>`;
+}
+function remoteNav(){
+ return `<div class="remoteNav">${navItem('remote-codex','远端 Codex',remote.devices.length,icon('monitor'))}`+
+  remote.devices.map(d=>`<button class="navitem project remoteDeviceNav ${scope==='r:'+d.id?'selected':''}" ${actions('scope','r:'+d.id)}
+    title="${esc(d.name+' · 远端 Codex'+(d.alias?' · 显示名 '+d.alias:''))}" aria-label="${esc(d.name+' · 远端 Codex')}">
+    ${icon('monitor')}<span class="cut">${esc(d.name)}</span><span class="num">${d.threads.size||''}</span>
+   </button>`).join('')+'</div>';
+}
+function remoteThread(d,t){
+ return `<button class="remoteThread" ${actions('remoteDetail',remoteKey(d,t))}>
+   ${icon('chat','sm')}<strong class="cut" title="${esc(t.title)}">${esc(t.title)}</strong>
+   ${remoteBadge(remoteStatus(d,t),remoteStates)}<span class="remoteUpdated">${remoteTime(t.updatedAt)}</span>${icon('right','sm')}
+ </button>`;
+}
+function remoteArea(device,q,byDate){
+ const overview=scope==='all';
+ const connectionWarning=local.disconnected&&remote.devices.length?'当前显示上次读取的远端数据。':'';
+ const notice=[remote.warning,connectionWarning].filter(Boolean).join(' ');
+ const devices=device?[device]:remote.devices;
+ const order=(isRemoteScope(scope)?remote.sort:sort)==='new'?-1:1;
+ const visible=devices.map(d=>{
+  const devicesMatch=matchesQuery(q,d.name,d.alias);
+  const groups=d.groups.filter(p=>!device||!remote.group||remote.group===p.id).map(p=>{
+   const projectMatches=devicesMatch||matchesQuery(q,p.name);
+   const items=p.items.filter(t=>(projectMatches||matchesQuery(q,t.title,remoteStates[remoteStatus(d,t)]))&&
+    (!byDate||(t.updatedAt&&dayLabel(t.updatedAt)==='今天')))
+    .sort((a,b)=>order*((a.updatedAt||0)-(b.updatedAt||0)));
+   return items.length||(!byDate&&!p.items.length&&projectMatches)?{...p,items}:null;
+  }).filter(Boolean);
+  groups.sort((a,b)=>Number(a.source==='unassigned')-Number(b.source==='unassigned')||
+   order*((a.items[0]?.updatedAt||0)-(b.items[0]?.updatedAt||0)));
+  return {d,groups,devicesMatch};
+ }).filter(({groups,devicesMatch})=>groups.length||devicesMatch);
+ const rows=visible.map(({d,groups})=>{
+  const connection=remoteConnection(d),total=groups.reduce((n,p)=>n+p.items.length,0);
+  const sampled=overview&&!q&&!byDate;
+  return `<section class="remoteDevice">
+   <div class="remoteDeviceHead row">
+    <span class="remoteDeviceMark">${icon('monitor','lg')}</span>
+    <div class="remoteDeviceTitle"><h3 class="cut" title="${esc(d.name)}">${esc(d.name)}</h3>
+     <div class="remoteMeta">${remoteBadge(connection,remoteConnections)}<span>${groups.length} 个分组 · ${total} 个会话</span>
+      ${d.alias?`<span class="wrap">· Codex 显示名 ${esc(d.alias)}</span>`:''}
+      ${d.syncedAt?`<span>· 上次连接</span>${remoteTime(d.syncedAt)}`:''}
+     </div>
+    </div>
+    ${!device?`<button class="linkbtn accent" ${actions('codexSource','r:'+d.id)}>查看设备 ${icon('right','sm')}</button>`:''}
+   </div>
+   ${(sampled?groups.slice(0,2):groups).map(p=>`<section class="remoteProject">
+    <div class="remoteProjectHead row">${projectIcon(p.id,p.name,22,true)}
+     <h4 class="grow cut" title="${esc(p.name)}">${esc(p.name)}</h4>
+     ${p.source==='directory'?'<span class="tag">按目录推断</span>':''}
+     <span class="num">${p.items.length} 个会话</span>
+    </div>
+    ${(sampled?p.items.slice(0,3):p.items).map(t=>remoteThread(d,t)).join('')||
+      '<p class="remoteNoThreads">该分组暂无会话</p>'}
+    ${sampled&&p.items.length>3?`<div class="remoteMore"><button class="linkbtn accent" ${actions('codexSource','r:'+d.id)}>查看全部 ${p.items.length} 个会话 ${icon('right','sm')}</button></div>`:''}
+   </section>`).join('')||`<p class="remoteNoThreads">${q||byDate?'没有匹配的远端会话':'该设备暂无同步的项目或会话'}</p>`}
+  </section>`;
+ }).join('');
+ const emptyRemote=!rows?`<div class="remoteEmpty row"><span>${q||byDate?'没有匹配的远端设备、项目或会话':
+  notice?'远端数据暂不可用':'暂无已同步的远端设备'}</span>${q||byDate?btn('clearFilters','清空筛选','tiny'):
+  btn('refresh','刷新','tiny','','refresh')}</div>`:'';
+ return `<section class="remoteArea" aria-label="远端 Codex"><div class="sectionHead">
+  ${icon('monitor')}<h2>${device?'远端 Codex · 设备会话':'远端 Codex'}</h2>
+  ${!device&&devices.length?`<span>${devices.length} 台设备</span>`:''}
+  <button class="linkbtn end" data-do="manageConnections">管理连接 ${icon('open','sm')}</button>
+ </div>
+ ${notice?`<div class="remoteNotice row">${icon('info')}<p class="wrap">${esc(notice)}</p></div>`:''}
+ ${rows||emptyRemote}</section>`;
+}
+function getRemoteThread(k){
+ const [deviceId,id]=JSON.parse(k);
+ const d=remote.devices.find(device=>device.id===deviceId);
+ const t=d?.threads.get(id);
+ return t?{d,t}:null;
+}
+function refreshRemoteDetail(){
+ if(getRemoteThread(detail))return remoteDetail(detail);
+ closeModal();toast('这条远端会话暂不可用');
+}
+function remoteDetail(k){
+ const item=getRemoteThread(k);
+ if(!item)return toast('这条远端会话暂不可用');
+ const {d,t}=item,{project:p}=t,connection=remoteConnection(d),status=remoteStatus(d,t);
+ const id=remoteThreadId(d,t);
+ const version=JSON.stringify([d.name,d.syncedAt,t.title,status,t.statusAt,t.updatedAt,p.name,p.source,connection,
+  workIndex.threads.get(id)?.projectId,work.revision,local.workError,remote.warning]);
+ if(dialog==='remoteDetail'&&detail===k&&pendingVersion===version)return;
+ detail=k;pendingVersion=version;
+ openModal('remoteDetail',icon('monitor')+`<span>远端 Codex</span>`,`
+   <div class="row"><strong class="wrap">${esc(d.name)}</strong>${remoteBadge(connection,remoteConnections)}</div>
+   <h2 class="taskTitle wrap">${esc(t.title)}</h2>
+   <div class="actions row">
+    ${btn('copyRemote','复制会话标题','soft',k,'copy')}${btn('codexSource','查看设备','','r:'+d.id,'monitor')}
+   </div>
+   <input id="remoteTitleCopy" class="field" aria-label="会话标题" readonly value="${esc(t.title)}" hidden>
+   ${workIndex.threads.has(id)?threadWork(id):''}
+   <div class="segment"><h3>会话信息</h3><dl class="remoteDetailMeta">
+    <dt>归属</dt><dd>${esc(p.name)} ${p.source==='directory'?'<span class="tag">按目录推断</span>':''}</dd>
+    <dt>会话状态</dt><dd>${remoteBadge(status,remoteStates)}${status!=='unknown'&&t.statusAt?' · '+stamp(t.statusAt):''}</dd>
+    <dt>会话更新</dt><dd>${t.updatedAt?stamp(t.updatedAt):'时间未知'}</dd>
+    <dt>上次连接</dt><dd>${d.syncedAt?stamp(d.syncedAt):'时间未知'}</dd>
+   </dl>${connection!=='live'?'<p class="small muted">会话状态来自缓存。</p>':''}
+   ${status==='unknown'?'<p class="small muted">Codex 暂未提供这条会话的最新执行状态。</p>':''}</div>
+   ${problem}`,true);
+}
 function liveRender(){
  if(!local.ready||local.stopped)return;
- const projects=local.projects.map(p=>({...p,items:[]}));
+ const projects=local.projects.map(p=>({...p,items:projectThreads(p.id).slice().sort(byResultTime)}));
  const groups=new Map(projects.map(p=>[p.id,p]));
  const threads=local.threads.slice().sort(byResultTime);
- for(const t of threads)groups.get(t.projectId)?.items.push(t);
  const changed=threads.filter(hasChange).length,flagged=threads.filter(t=>local.marks.has(t.id)).length;
- const labels={all:'全部项目',changed:'未读更新',marked:'我的标记',waiting:'等我决定'};
+ const labels={all:'Codex 总览',mine:'任务总览',changed:'未读更新',marked:'我的标记',waiting:'等我决定',
+  'local-codex':'本机 Codex','remote-codex':'远端 Codex'};
  const chosen=scope.startsWith('p:')?groups.get(scope.slice(2)):null;
- head(chosen?.name||labels[scope],'本机 Codex',chosen?projectIcon(chosen.id,chosen.name,27,true):'');
+ const mine=scope.startsWith('w:')?personalProject(scope.slice(2)):null;
+ const device=scope.startsWith('r:')?remote.devices.find(d=>d.id===scope.slice(2)):null;
+ liveTabs(mine);
+ head(mine?.name||chosen?.name||device?.name||labels[scope],mine?'我的项目':device?'远端 Codex':
+  isRemoteScope(scope)?'远端设备':scope==='all'?'全部来源':isPersonal()||scope==='local-codex'?'本机':'本机 Codex',
+  mine?projectIcon(mine.id,mine.name,27):chosen?projectIcon(chosen.id,chosen.name,27,true):'');
  const count=projects.filter(p=>p.id!=='unassigned').length;
- const nav=navItem('all',labels.all,count,icon('grid'))+navItem('waiting',labels.waiting,threads.filter(waiting).length,icon('ask'),'amber')+navItem('changed',labels.changed,changed,icon('unread'),'blue')+navItem('marked',labels.marked,flagged,icon('flag'))+navTitle('本机项目',count)+(navFold?'':projects.map(p=>{
+ const nav=navItem('mine',labels.mine,work.tasks.filter(t=>t.status!=='done').length,icon('board'))+workNav()+
+  '<div class="codexBreak"></div>'+navItem('all',labels.all,'',icon('grid'))+remoteNav()+
+  navItem('local-codex',labels['local-codex'],'',icon('board'))+
+  navItem('waiting',labels.waiting,threads.filter(waiting).length,icon('ask'),'amber')+navItem('changed',labels.changed,changed,icon('unread'),'blue')+navItem('marked',labels.marked,flagged,icon('flag'))+navTitle('本机 Codex 项目',count)+(navFold?'':projects.map(p=>{
    const activeItem=p.items.find(waiting);
-   const visual=projectIcon(p.id,p.name,21,true)+(p.items.some(hasChange)?dots:'');
+   const numbered=local.numbering?.active.includes(p.id);
+   const visual=projectIcon(p.id,p.name,21,true)+(p.items.some(hasChange)?dots:'')+
+    (numbered?`<span class="numberMark" title="自动编号已开启" aria-label="自动编号已开启">${icon('hash','sm')}</span>`:'');
    const n=activeItem?`<span class="mini-state waiting" aria-label="等我决定">${icon('ask')}</span>`:p.items.filter(t=>latestTime(t)>0).length;
-   return navItem('p:'+p.id,p.name,n,visual,'',true);
+   const item=navItem('p:'+p.id,p.name,n,visual,'',true);
+   return p.id==='unassigned'?item:`<div class="codexNav">${item}${ibtn('sourceMenu','more','项目操作 · '+p.name,p.id)}</div>`;
  }).join(''));
  if(local.nav!==nav){$('#nav').innerHTML=nav;local.nav=nav}
  const q=query.trim().toLowerCase(),byDate=stage==='today';
+ $('#mobileLanes').replaceChildren();
+ const sortOrder=isRemoteScope(scope)?remote.sort:sort;
+ $('[data-do=sort] span').textContent=sortOrder==='new'?'最近更新':'最早更新';
+ if(isPersonal())return personalRender(mine,q);
+ chips([...(stage?[['stage','今天更新']]:[]),...(q?[['query',query]]:[])]);
+ $('[data-do=filter]').classList.toggle('accent',byDate);
+ const sourcesBar=isCodexOverview(scope)?sourceBar(device):'';
+ const remoteContent=scope==='all'||isRemoteScope(scope)?remoteArea(device,q,byDate):'';
+ if(isRemoteScope(scope)){surface.innerHTML=sourcesBar+remoteContent;return}
+ const preview=workPreview(chosen,q);
  const browse=view==='board'&&!byDate&&(chosen||q||scope==='marked');
  const filtered=projects.filter(p=>!chosen||chosen===p).map(p=>{
   const match=p.name.toLowerCase().includes(q);
   const items=p.items.filter(t=>(browse||latestTime(t)>0)&&(match||t.title.toLowerCase().includes(q)||[linked(t)?.head?.summary,linked(t)?.head?.next,linked(t)?.head?.question,local.marks.get(t.id)].some(s=>s?.toLowerCase().includes(q)))&&(scope!=='waiting'||waiting(t))&&(scope!=='changed'||hasChange(t))&&(scope!=='marked'||local.marks.has(t.id))&&(!byDate||dayLabel(latestTime(t))==='今天'));
-  return {...p,items,show:items.length||(browse&&match&&!p.items.length&&(chosen||scope==='all'))};
+  return {...p,items,show:items.length||(browse&&match&&!p.items.length&&(chosen||isCodexOverview(scope)))};
  }).filter(p=>p.show).sort((a,b)=>{
    if(a.id==='unassigned'||b.id==='unassigned')return (a.id==='unassigned')-(b.id==='unassigned');
    if(!a.items.length||!b.items.length)return b.items.length-a.items.length;
    return byResultTime(a.items[0],b.items[0]);
  });
  const items=filtered.flatMap(p=>p.items).sort(byResultTime);
- chips([...(stage?[['stage','今天更新']]:[]),...(q?[['query',query]]:[])]);
- $('[data-do=filter]').classList.toggle('accent',byDate);
- $('[data-do=sort] span').textContent=sort==='new'?'最近更新':'最早更新';
  local.filtered=items;
+ const overviewLocal=scope==='all'?'<div class="overviewLocal row">'+icon('board')+'<h2>本机 Codex</h2></div>':'';
  const header=`<div class="sectionHead">
-  ${chosen?`<button class="linkbtn accent" data-do="goAll">全部项目</button>${icon('right','sm')}`:`<b>${filtered.filter(p=>p.id!=='unassigned').length} 个项目</b><span>·</span>`}
+  ${chosen?`<button class="linkbtn accent" data-do="goAll">Codex 总览</button>${icon('right','sm')}`:`<b>${filtered.filter(p=>p.id!=='unassigned').length} 个项目</b><span>·</span>`}
   <b>${items.length} 个会话</b>
   ${scope==='changed'&&items.length?btn('seenAll','全部标为已读','tiny end'):''}
  </div>`;
  if(!filtered.length||(!items.length&&(chosen||view==='activity'))){
   const why=chosen&&!chosen.items.length?'该项目暂无本机会话':q||byDate?'没有匹配的项目或会话':scope==='waiting'?'暂无待决问题':scope==='marked'?'在会话详情中添加标记':scope==='changed'?'暂无未读更新':projects.length?'暂无已确认的回复，可从项目列表查看会话':'暂无本机项目';
-  surface.innerHTML=(items.length?header:'')+empty(why,q||byDate?'clearFilters':!projects.length?'refresh':'goAll',q||byDate?'清空筛选':!projects.length?'刷新':'全部项目');return;
+  const noItems=scope==='all'?`<div class="remoteEmpty row"><span>${esc(why)}</span></div>`:
+   empty(why,q||byDate?'clearFilters':!projects.length?'refresh':'goAll',q||byDate?'清空筛选':!projects.length?'刷新':'Codex 总览');
+  surface.innerHTML=sourcesBar+overviewLocal+preview+noItems+remoteContent;return;
  }
- if(view==='board'&&scope==='all'&&!q&&!byDate){
-  surface.innerHTML=homePanels(filtered);
+ if(view==='board'&&isCodexOverview(scope)&&!q&&!byDate){
+  surface.innerHTML=sourcesBar+overviewLocal+homePanels(filtered)+remoteContent;
  }else{
-  surface.innerHTML=header+(view==='activity'?realList(items):chosen?`<div class="recents realRowList">${items.map(t=>realThread(t,true)).join('')}</div>`:`<div class="panels">${filtered.map(realPanel).join('')}</div>`);
+  surface.innerHTML=sourcesBar+overviewLocal+preview+header+(view==='activity'?realList(items):chosen?`<div class="recents realRowList">${items.map(t=>realThread(t,true)).join('')}</div>`:`<div class="panels">${filtered.map(realPanel).join('')}</div>`)+remoteContent;
  }
 }
 async function prefer(change){
@@ -1115,6 +2443,7 @@ function realDetail(id){
    <div class="row"><span class="tag">本机会话</span><span class="muted small">${latestTime(t)?stamp(latestTime(t))+' 更新':'暂无已确认的回复'}</span></div>
    <h2 class="taskTitle wrap">${esc(t.title)}</h2>
    <div class="actions row">${btn('openThread','在 Codex 打开','primary',id,'open')}${btn('project','同项目会话','','p:'+p.id,'chat')}</div>
+   <div id="threadWork">${threadWork(t.id)}</div>
    ${reporting(t)}
    <div class="segment">
     <h3>我的标记</h3>
@@ -1124,12 +2453,37 @@ function realDetail(id){
    </div>
    <div class="segment"><h3>数据来源</h3><p class="small">项目归属和最终答复时间取自本机 Codex。本机只提取可识别的简短提示，完整结论请在原会话查看。</p></div>${problem}`,true);
 }
-async function liveAction(act,k){
+async function liveAction(act,k,el){
+ if(act==='remoteDetail')return remoteDetail(k);
+ if(act==='copyRemote'){
+  const item=getRemoteThread(k);
+  if(!item)return error('这条远端会话暂不可用');
+  try{
+   await navigator.clipboard.writeText(item.t.title);
+   toast('会话标题已复制');
+  }catch{
+   const input=$('#remoteTitleCopy');
+   if(dialog==='remoteDetail'&&detail===k&&input){input.hidden=false;input.focus();input.select()}
+  }
+  return;
+ }
+ if(act==='manageConnections'){
+  el.disabled=true;
+  try{
+   await requestLocal('connections',{});
+   toast('已请求打开 Codex 连接设置');
+  }catch(err){toast(err.message)}
+  finally{el.disabled=false}
+  return;
+ }
+ if(act==='sourceMenu')return showSourceMenu(el,k);
+ if(act==='numberProject')return numberDialog(k,el.dataset.op);
+ if(['new','projects','lane','newProject','editProject','linkSessions','fromThread','linkProject','workDetail','workSessions','workSource','projectSessions','editWork','workStatus','setWorkStatus','deleteProject','deleteTask','sourceTask','sourceProject','attachSource'].includes(act))return workAction(act,k,el);
  if(act==='automatic')return showAutomatic();
  if(act==='expandProjects'){local.expanded=!local.expanded;render();return}
  if(act==='moreLocal')return showMenu($('[data-do=moreLocal]'),option('import','','导入更新',icon('import'))+option('inbox','','本地收件箱',icon('inbox'))+divider+option('about','','联动说明',icon('info')));
  if(act==='refresh')return syncLocal(true);
- if(act==='project'&&dialog!=='realDetail'){
+ if(act==='project'&&!dialog&&!isPersonal()&&local.byProject.has(k.slice(2))){
    view='board';scope=k;content.scrollTop=0;render();return;
  }
  if(act==='project'||act==='goAll'){view='board';closeModal();activate(k||'all');return}
@@ -1157,8 +2511,13 @@ async function liveAction(act,k){
    }catch(err){error(err.message)}
    finally{local.opening=false}
  }
- if(act==='about')openModal('about','本机联动',`<p>本页读取本机 Codex 的项目、会话及已确认的答复信息。点项目查看会话，点会话标题请求系统打开对应的 Codex 会话。</p><div class="segment"><h3>有新变化</h3><p>页面可见时约每 6 秒检查一次。只有一轮请求结束并有最终答复，才会更新卡片。紫点表示未读，回复不代表任务已完成。</p></div><div class="segment"><h3>本地范围</h3><p>自动进展、标记和偏好保存在本机，手动导入仅用于当前窗口。关闭应用会停止看板服务。演示数据仅在单独双击 HTML 时显示。</p></div><div class="actions row">${btn('close','知道了','primary end')}</div>`);
- if(act==='stop')openModal('stop','结束本机联动？',`<p>会关闭本次本地服务，保留标记与偏好。全局钩子仍会在新进展出现时记录到本机。</p>${problem}<div class="row actions">${btn('close','取消','end')}${btn('stopConfirmed','结束联动','primary')}</div>`);
+ if(act==='about')openModal('about','本机联动',`<p>在「任务总览」记录工作和进展。在个人项目中勾选 Codex 项目，已有和新增的会话都会自动显示。右键侧栏的 Codex 项目可直接创建跟进任务或关联项目。</p>
+  <div class="segment"><h3>本机 Codex</h3><p>点本机会话标题可回到 Codex。页面可见时约每 6 秒检查一次已确认的答复。紫点表示未读，任务状态由你设置。</p></div>
+  <div class="segment"><h3>远端 Codex</h3><p>按设备展示桌面端同步的会话。缺少项目归属时按工作目录分组。连接和执行状态取自这台 Mac 上的 Codex 目录与诊断记录，断开连接后保留缓存。远端会话只读，可复制标题在原设备查找。</p></div>
+  <div class="segment"><h3>会话编号</h3><p>右键 Codex 项目，单独开启新会话自动编号、给历史会话补号或恢复原名。编号会直接写入 Codex 标题。退出看板后暂停，下次打开时继续。原名和编号记录保存在本机。</p></div>
+  <div class="segment"><h3>本地保存</h3><p>个人项目、任务和进展保存在这台电脑，不会发给 Codex，也不会改变原会话归属。手动导入仅用于当前窗口。单独双击 HTML 会打开演示版。</p></div>
+  <div class="actions row">${btn('close','知道了','primary end')}</div>`);
+ if(act==='stop')openModal('stop','结束本机联动？',`<p>会关闭本次本地服务，保留个人项目、任务、标记与偏好。全局钩子仍会在新进展出现时记录到本机。</p>${problem}<div class="row actions">${btn('close','取消','end')}${btn('stopConfirmed','结束联动','primary')}</div>`);
  if(act==='stopConfirmed'){
    try{
      await requestLocal('stop',{});disconnect();local.stopped=true;setTimers();
@@ -1598,16 +2957,19 @@ function card(t){
  </article>`;
 }
 function board(tasks){
- const lanes=Object.keys(phases).filter(k=>!stage||stage===k).map(k=>({key:k,items:tasks.filter(t=>t.lane===k)}));
- $('#mobileLanes').innerHTML=lanes.length>1?`<button class="${mobileLane?'':'on'}" data-do="lane">全部</button>`+lanes.map(({key,items})=>`<button class="${key===mobileLane?'on':''}" ${actions('lane',key)}>${phases[key].name} ${items.length}</button>`).join(''):'';
+ return laneBoard(tasks,Object.fromEntries(Object.entries(phases).map(([k,p])=>[k,p.name])),t=>t.lane,statusIcon,card);
+}
+function laneBoard(tasks,states,stateOf,visual,makeCard){
+ const lanes=Object.keys(states).filter(k=>!stage||stage===k).map(k=>({key:k,items:tasks.filter(t=>stateOf(t)===k)}));
+ $('#mobileLanes').innerHTML=lanes.length>1?`<button class="${mobileLane?'':'on'}" data-do="lane">全部</button>`+lanes.map(({key,items})=>`<button class="${key===mobileLane?'on':''}" ${actions('lane',key)}>${states[key]} ${items.length}</button>`).join(''):'';
  const visible=lanes.filter(l=>!mobileLane||l.key===mobileLane);
  if(visible.length===1&&!narrow.matches){
   const {key,items}=visible[0];
-  return `<div class="sectionHead">${statusIcon(key)}<h2>${phases[key].name}</h2> ${items.length} 项</div><div class="panels">${items.map(card).join('')}</div>`;
+  return `<div class="sectionHead">${visual(key)}<h2>${states[key]}</h2> ${items.length} 项</div><div class="panels">${items.map(makeCard).join('')}</div>`;
  }
  return `<div class="board">${visible.map(({key,items})=>`<section class="lane" data-lane="${key}">
-   <div class="row laneHead">${statusIcon(key,18)}<h2>${phases[key].name}</h2><span class="num">${items.length}</span><span class="end">${ibtn('new','plus','添加'+phases[key].name+'任务',key)}</span></div>
-   <div class="deck">${items.map(card).join('')||`<button class="blankLane" ${actions('new',key)}>${icon('plus')}添加任务</button>`}</div>
+   <div class="row laneHead">${visual(key,18)}<h2>${states[key]}</h2><span class="num">${items.length}</span><span class="end">${ibtn('new','plus','添加'+states[key]+'任务',key)}</span></div>
+   <div class="deck">${items.map(makeCard).join('')||`<button class="blankLane" ${actions('new',key)}>${icon('plus')}添加任务</button>`}</div>
  </section>`).join('')}</div>`;
 }
 function overview(tasks){
@@ -1945,7 +3307,8 @@ function navTitle(label,n){
  return `<div class="navsection"><button data-do="fold" aria-expanded="${!navFold}">${label} ${n}${icon(navFold?'right':'down')}</button></div>`;
 }
 function render(){
- if(popTarget?.dataset.do==="taskMenu")hideMenu();
+ if(workDrag?.ghost){workDrag.redraw=true;return}
+ if(['taskMenu','workStatus'].includes(popTarget?.dataset.do))hideMenu();
  if(local.stopped)return;
  const navTop=$('#nav').scrollTop,focus=document.activeElement;
  if(live)liveRender();else demoRender();
@@ -1964,13 +3327,23 @@ function chooseSearch(){
 }
 function handle(el){
  const act=el.dataset.do,k=el.dataset.key||'';
+ if(dialog==='work'&&$('#workForm').dataset.dirty&&['scope','project','workSource','realDetail','remoteDetail'].includes(act)){
+  return error('请先保存进展，或点击「取消」放弃更改。');
+ }
+ if(dialog==='realDetail'&&['scope','project','linkProject','fromThread','workDetail'].includes(act)&&$('#note').value!==$('#note').defaultValue){
+  return error('请先保存标记，或关闭详情放弃更改。');
+ }
+ if(dialog==='work'&&['editWork','deleteTask','deleteProject'].includes(act)&&Number($('#workForm').dataset.revision)!==work.revision){
+  return error('个人任务已在其他窗口更改，请重新打开后再操作。');
+ }
  if(!menu.contains(el)&&popTarget!==el)hideMenu();
  if(menu.contains(el))hideMenu();
  if(act==='showNav'){document.body.classList.add('showNav');$('#navClose').focus();return}
  if(act==='hideNav')return hideNav();
  if(act==='fold'){if(live){prefer({fold:!navFold}).then(render);return}navFold=!navFold;render();return}
- if(act==='scope')return activate(k);
- if(act==='view'){view=k;content.scrollTop=0;mobileLane='';render();return}
+ if(act==='scope'){closeModal();return activate(k)}
+ if(live&&act==='codexSource')return switchCodexSource(k);
+ if(act==='view'){view=k;if(live&&isPersonal())stage='';content.scrollTop=0;mobileLane='';render();return}
  if(act==='search')return chooseSearch();
  if(act==='clearQuery'){search.value=query='';search.focus();render();return}
  if(act==='clearFilters'){resetFilters();render();return}
@@ -1980,25 +3353,52 @@ function handle(el){
    if(k==='mobileLane')mobileLane='';
    render();return;
  }
- if(act==='sort')return showMenu(el,['new','old'].map(s=>option('sortBy',s,s==='new'?'最近更新':'最早更新',icon('sort'),sort===s)).join(''));
+ if(act==='sort'){
+  const current=live&&isRemoteScope(scope)?remote.sort:sort;
+  return showMenu(el,['new','old'].map(s=>option('sortBy',s,s==='new'?'最近更新':'最早更新',icon('sort'),current===s)).join(''));
+ }
+ if(act==='sortBy'&&live&&isRemoteScope(scope)){remote.sort=k;render();content.scrollTop=0;return}
  if(act==='sortBy'){if(live){prefer({sort:k}).then(()=>{render();content.scrollTop=0});return}sort=k;render();content.scrollTop=0;return}
  if(act==='filter'){
+  if(live&&isPersonal())return showMenu(el,option('byStage','','全部状态',icon('grid'),!stage)+Object.entries(workStates).map(([key,name])=>option('byStage',key,name,workIcon(key),stage===key)).join(''));
   const list=live?[['','全部时间'],['today','今天更新']]:[['','全部状态'],...Object.entries(phases).map(([key,o])=>[key,o.name])];
   return showMenu(el,list.map(([key,label])=>option('byStage',key,label,key&&!live?statusIcon(key):icon(key?'clock':'grid'),stage===key)).join(''));
  }
  if(act==='byStage'){stage=k;mobileLane='';render();content.scrollTop=0;return}
  if(act==='close')return closeModal();
  if(['import','inbox','pickFile','importNow','pickInbox','disconnect','copy'].includes(act))return inboxAction(act);
- if(live)liveAction(act,k);else demoAction(act,k,el);
+ if(live)liveAction(act,k,el);else demoAction(act,k,el);
 }
 document.addEventListener('click',e=>{
+ if(skipWorkClick&&e.detail){skipWorkClick=false;e.preventDefault();return}
  const el=e.target.closest('[data-do]');
  if(el){handle(el);return}
  hideMenu();
- if(e.target===shade)closeModal();
+ if(e.target===shade){
+  if($('#workForm')?.dataset.dirty)error('有尚未保存的内容，点击「取消」可放弃更改。');
+  else closeModal();
+ }
+});
+document.addEventListener('change',e=>{
+ if(live&&e.target.id==='codexDevice')switchCodexSource(e.target.value);
+ if(live&&e.target.id==='remoteProject'){
+  remote.group=e.target.value;
+  content.scrollTop=0;render();$('#remoteProject')?.focus({preventScroll:true});
+ }
 });
 document.addEventListener('keydown',e=>{
+ if(workDrag&&e.key==='Escape'){e.preventDefault();endWorkDrag();return}
  if(local.stopped||e.isComposing)return;
+ if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){
+  const target=menuSource(e.target);
+  if(target){e.preventDefault();showSourceMenu(target.button,target.id);return}
+ }
+ if(!menu.hidden&&['ArrowUp','ArrowDown'].includes(e.key)){
+  e.preventDefault();
+  const buttons=$$('#menu button:enabled'),i=buttons.indexOf(document.activeElement);
+  const next=e.key==='ArrowUp'?(i<=0?buttons.length-1:i-1):(i+1)%buttons.length;
+  buttons[next]?.focus();return;
+ }
  if(e.key==='Escape'){
    if(!menu.hidden){popTarget?.focus();hideMenu()}
    else if(!shade.hidden)closeModal();
@@ -2019,12 +3419,24 @@ document.addEventListener('keydown',e=>{
 });
 search.addEventListener('input',()=>{query=search.value;content.scrollTop=0;render()});
 search.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){$('header').classList.remove('searching');search.blur()}});
-content.addEventListener('scroll',hideMenu,{passive:true});
-$('#nav').addEventListener('scroll',hideMenu,{passive:true});
+function closeMovedMenu(){
+ if(!popTarget)return;
+ // 开菜单前触发的滚动事件可能到下一帧才送达。
+ const r=popTarget.getBoundingClientRect();
+ if(!popTarget.isConnected||r.x!==popRect.x||r.y!==popRect.y)hideMenu();
+}
+content.addEventListener('scroll',closeMovedMenu,{passive:true});
+$('#nav').addEventListener('scroll',closeMovedMenu,{passive:true});
 const narrow=matchMedia('(max-width:650px)');
 narrow.addEventListener('change',()=>{hideMenu();mobileLane='';render()});
 window.addEventListener('resize',hideMenu);
+let boardDay=stamp(Date.now(),'date');
 function updateTimes(){
+ const today=stamp(Date.now(),'date');
+ if(live&&local.ready&&today!==boardDay){
+  boardDay=today;render();
+  for(const el of $$('#modal [data-due]'))el.outerHTML=workDue(el.dataset);
+ }
  for(const t of $$('[data-time]')){
    const v=since(+t.dataset.time);
    if(t.textContent!==v)t.textContent=v;

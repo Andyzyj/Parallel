@@ -16,8 +16,13 @@ import subprocess
 import sys
 
 from codex_meta import snapshot
+from remote import RemoteCatalog
+from appserver import ServerError
+from number_service import NumberService
+from numbering import StalePreview
 from progress import (progress, mark_seen, _home, preferences, save_preference,
                       ERRORS)
+from work import Conflict, read_work, update_work
 
 
 BOARD_FILE = Path(__file__).resolve().parent.parent / "任务看板.html"
@@ -26,6 +31,7 @@ THREAD_ID = re.compile(
     re.IGNORECASE | re.ASCII,
 )
 MAX_BODY_BYTES = 1024
+MAX_WORK_BYTES = 64 * 1024
 
 
 def json_bytes(value):
@@ -39,9 +45,9 @@ def unique_object(pairs):
     return result
 
 
-def dispatch_thread(thread_id):
+def open_codex(url):
     subprocess.run(
-        ["/usr/bin/open", f"codex://threads/{thread_id}"],
+        ["/usr/bin/open", url],
         check=True,
         timeout=5,
         stdout=subprocess.DEVNULL,
@@ -49,14 +55,20 @@ def dispatch_thread(thread_id):
     )
 
 
+def dispatch_thread(thread_id):
+    open_codex(f"codex://threads/{thread_id}")
+
+
 def signature():
     home = _home()
     folder = home/'parallel-board'
-    dbs = [home/'.codex-global-state.sqlite', home/'sqlite/codex.db', folder/'progress.sqlite3']
+    dbs = [home/'.codex-global-state.sqlite', home/'sqlite/codex.db', folder/'progress.sqlite3',
+           folder/'thread-numbers/numbers.sqlite']
     dbs.extend(home.glob('state_*.sqlite'))
     dbs.extend(home.glob('thread_history_*.sqlite'))
     paths = [home/'hooks.json', folder, folder/'install.json', folder/'seen.json',
-             folder/'preferences.json', folder/'published.json', folder/'backlog', home/'skills/parallel-board/SKILL.md',
+             folder/'preferences.json', folder/'work.json', folder/'published.json', folder/'backlog',
+             home/'skills/parallel-board/SKILL.md',
              home/'skills/parallel-board/scripts/capture.py', home/'skills/parallel-board/scripts/digest.py',
              home/'skills/parallel-board/scripts/receive']
     for db in sorted(dbs):
@@ -84,8 +96,13 @@ class BoardServer(ThreadingHTTPServer):
         self.clients = 0
         self.done = threading.Event()
         self.wake, self.notify = socket.socketpair()
+        self.numbers = NumberService(_home())
+        self.remote = RemoteCatalog(_home())
+        self.last_remote = None
+        self.remote_due = 0
 
     def serve_forever(self, poll_interval=None):
+        self.numbers.status()
         # An explicit wakeup avoids the HTTPServer's timer when the app is idle.
         with selectors.DefaultSelector() as sel:
             sel.register(self, selectors.EVENT_READ)
@@ -98,12 +115,15 @@ class BoardServer(ThreadingHTTPServer):
 
     def shutdown(self):
         self.done.set()
+        self.numbers.close()
         try:
             self.notify.send(b'x')
         except OSError:
             pass
 
     def server_close(self):
+        if hasattr(self, 'numbers'):
+            self.numbers.close()
         if getattr(self, 'detach', None):
             self.detach.cancel()
         if hasattr(self, 'wake'):
@@ -129,24 +149,43 @@ class BoardServer(ThreadingHTTPServer):
 
     def read_board(self):
         with self.lock:
-            stamp = signature()
+            stamp = signature(), self.numbers.failed
             now = time.monotonic()
-            if self.cache and self.stamp == stamp and now < self.expires:
+            unchanged = self.cache and self.stamp == stamp and now < self.expires
+            if unchanged and now < self.remote_due:
                 return self.cache
-            board = snapshot()
+            remote = self.remote.read(int(time.time() * 1000))
+            self.remote_due = now + 2
+            if unchanged and remote == self.last_remote:
+                return self.cache
             retry = []
-            board["automatic"] = progress(board["threads"], retry, board)
+            try:
+                board = snapshot()
+                board["automatic"] = progress(board["threads"], retry, board)
+            except ERRORS:
+                board = {"projects": [], "threads": [], "warnings": ["暂时无法读取本机 Codex。"],
+                         "automatic": {"status": "error", "issues": [], "events": []}}
+            try:
+                board["work"] = read_work()
+            except ERRORS:
+                board["work"] = None
+                board["workError"] = "无法读取个人任务，请检查本机数据文件和权限。"
+            board["numbering"] = self.numbers.status()
+            board["remote"] = remote
             try:
                 board["preferences"] = preferences()
             except ERRORS:
                 board["automatic"]["issues"].append("无法读取本机标记或偏好。")
             body = json_bytes(board)
             etag = f'"{hashlib.sha256(body).hexdigest()}"'
-            self.expires = now + (2 if board["warnings"] or board["automatic"]["issues"] else 120)
+            retry_soon = (board["warnings"] or board["automatic"]["issues"] or "workError" in board
+                          or board["numbering"].get("unavailable"))
+            self.expires = now + (2 if retry_soon else 120)
             if retry:
                 self.expires = min(self.expires, now + max(0, min(retry) / 1000 - time.time()))
-            self.stamp = stamp if stamp == signature() else None
+            self.stamp = stamp if stamp == (signature(), self.numbers.failed) else None
             self.cache = body, etag
+            self.last_remote = remote
             return self.cache
 
     def handle_error(self, request, client_address):
@@ -271,7 +310,8 @@ class BoardHandler(BaseHTTPRequestHandler):
         if len(lengths) != 1 or not re.fullmatch(r"[0-9]+", lengths[0]):
             self.issue(400, "请求正文长度无效。")
             return None
-        if len(lengths[0]) > len(str(MAX_BODY_BYTES)) or int(lengths[0]) > MAX_BODY_BYTES:
+        limit = MAX_WORK_BYTES if self.path == "/api/work" else MAX_BODY_BYTES
+        if len(lengths[0]) > len(str(limit)) or int(lengths[0]) > limit:
             self.issue(413, "请求正文过长。")
             return None
         try:
@@ -288,11 +328,55 @@ class BoardHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.allowed(api=True, write=True):
             return
-        if self.path not in ("/api/open", "/api/stop", "/api/seen", "/api/preferences", "/api/detach"):
+        if self.path not in ("/api/open", "/api/connections", "/api/stop", "/api/seen", "/api/preferences",
+                             "/api/work", "/api/numbering", "/api/detach"):
             self.issue(404, "没有此接口。")
             return
         body = self.read_object()
         if body is None:
+            return
+        if self.path == "/api/connections":
+            if body:
+                self.issue(400, "连接设置不接受额外参数。")
+                return
+            if sys.platform != "darwin":
+                self.issue(501, "请在 Codex 设置中打开连接。")
+                return
+            try:
+                open_codex("codex://settings/connections/devices")
+            except (OSError, subprocess.SubprocessError):
+                self.issue(502, "无法打开 Codex，请在桌面端设置中检查连接。")
+            else:
+                self.reply(200, json_bytes({"ok": True}))
+            return
+        if self.path == "/api/numbering":
+            try:
+                saved = self.server.numbers.command(body)
+            except StalePreview:
+                self.issue(409, "会话或编号状态已变化，请重新预览。")
+            except ValueError:
+                self.issue(400, "请刷新并选择有效的本机 Codex 项目。")
+            except ServerError:
+                self.issue(503, "无法连接 Codex，请检查桌面版是否可用。")
+            except Exception:
+                self.issue(503, "无法核对会话编号，请检查本机目录和权限后重试。")
+            else:
+                self.reply(200, json_bytes(saved))
+            return
+        if self.path == "/api/work":
+            try:
+                catalog = (json.loads(self.server.read_board()[0])
+                           if body.get("codexProjectId") or body.get("codexProjectIds") or body.get("threadIds")
+                           else {"projects": [], "threads": []})
+                saved = update_work(body, catalog)
+            except Conflict:
+                self.issue(409, "个人任务已在其他窗口更改，请重新打开后再保存。")
+            except ValueError as exc:
+                self.issue(400, str(exc))
+            except Exception:
+                self.issue(503, "无法保存个人任务，请检查本机数据文件和权限。")
+            else:
+                self.reply(200, json_bytes(saved))
             return
         if self.path == "/api/preferences":
             try:

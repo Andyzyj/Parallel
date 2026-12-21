@@ -11,7 +11,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / '本机联动'))
-from codex_meta import snapshot
+from codex_meta import scan_number_threads, snapshot
 
 
 def sql(file, statement, *params):
@@ -56,6 +56,52 @@ class Catalog(unittest.TestCase):
 
     def register(self):
         sql(self.catalog, "INSERT INTO local_thread_catalog VALUES (?,'local',0)", self.t)
+
+    def test_numbering_uses_exact_title_time_and_current_desktop_project(self):
+        home = self.state.parent
+        sql(self.state, 'ALTER TABLE threads ADD COLUMN created_at INTEGER DEFAULT 1234')
+        sql(self.state, 'ALTER TABLE threads ADD COLUMN created_at_ms INTEGER DEFAULT 1234567')
+        self.assertFalse(scan_number_threads(home, self.a))
+        self.register()
+        thread, = scan_number_threads(home, self.a)
+        self.assertEqual((thread.id, thread.project_id, thread.created_ms, thread.name),
+                         (self.t, self.a, 1234567, '展览导出'))
+        self.assertFalse(scan_number_threads(home, self.a, since_ms=1234568))
+        self.assertFalse(scan_number_threads(home, self.a, ids={self.b}))
+        self.assertFalse(scan_number_threads(home, self.a, prefixes=True))
+        sql(self.state, "UPDATE threads SET created_at_ms=NULL, name='  待稳定  ', project_id=?", self.b)
+        self.assertFalse(scan_number_threads(home, self.a))
+        thread, = scan_number_threads(home, self.b)
+        self.assertEqual((thread.created_ms, thread.name), (1234000, '  待稳定  '))
+        self.setting('thread-project-assignments', {self.t: {'projectKind': 'local', 'projectId': self.a}})
+        self.assertFalse(scan_number_threads(home, self.b))
+        sql(self.state, "UPDATE threads SET name='01 展览导出'")
+        self.assertEqual(scan_number_threads(home, self.a, prefixes=True)[0].name, '01 展览导出')
+        sql(self.state, "UPDATE threads SET name=NULL")
+        self.assertIsNone(scan_number_threads(home, self.a)[0].name)
+        self.assertEqual(snapshot()['threads'][0]['title'], '未命名会话')
+
+    def test_numbering_excludes_ambiguous_catalog_and_remote_threads(self):
+        home = self.state.parent
+        sql(self.state, 'ALTER TABLE threads ADD COLUMN created_at INTEGER DEFAULT 1234')
+        self.register()
+        for column, value in [('archived', 1), ('agent_role', 'worker'),
+                              ('thread_source', 'cloud_threads.create'), ('created_at', 0)]:
+            sql(self.state, f'UPDATE threads SET {column}=?', value)
+            self.assertFalse(scan_number_threads(home, self.a))
+            sql(self.state, 'UPDATE threads SET agent_role=NULL, archived=0, thread_source=NULL, created_at=1234')
+        self.register()
+        self.assertFalse(scan_number_threads(home, self.a))
+        sql(self.catalog, 'DELETE FROM local_thread_catalog')
+        self.register()
+        for host, removed in [('local', 1), ('other', 0)]:
+            sql(self.catalog, 'INSERT INTO local_thread_catalog_scan_entries VALUES(?,?,?)', self.t, host, removed)
+            self.assertFalse(scan_number_threads(home, self.a))
+            sql(self.catalog, 'DELETE FROM local_thread_catalog_scan_entries')
+        self.setting('projectless-thread-ids', [self.t])
+        self.assertFalse(scan_number_threads(home, self.a))
+        with self.assertRaises(ValueError):
+            scan_number_threads(home, 'unassigned')
 
     def test_unique_roots_resolve_between_project_namespaces(self):
         self.register()
